@@ -938,10 +938,11 @@
       renderBoard();
     }
 
-    function startRound(index) {
+function startRound(index) {
       state.roundIndex = index;
       state.mode = "play";
       state.errorCell = null;
+      state.mistakes = 0;
 
       const { solution, clues, grid } = generatePuzzle();
       state.solution = solution;
@@ -950,6 +951,7 @@
 
       el.roundLabel.textContent = `Round ${index + 1}/${state.totalRounds}`;
       el.gpsTag.textContent = getCurrentGpsConfig().label;
+      renderMistakeDots();
       selectFirstEditableCell();
       renderBoard();
       showScreen("play");
