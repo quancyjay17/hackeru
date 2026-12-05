@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bypass Terminal</title>
+  <style>
+    :root {
+      --bg-dark: #0e141b;
+      --bg-panel: #151e28;
+      --bg-card: rgba(255, 255, 255, 0.025);
+      --bg-card-hover: rgba(245, 166, 0, 0.07);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --accent: #f5a600;
+      --accent-bright: #ffb81c;
+      --text-main: #eef2f6;
+      --text-muted: #6f7c8c;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 25% 20%, #192432 0%, var(--bg-dark) 72%);
+      color: var(--text-main);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .hub-shell {
+      width: min(980px, 96vw);
+      min-height: min(640px, 92vh);
+      background: linear-gradient(180deg, rgba(20, 29, 39, 0.95), rgba(13, 19, 26, 0.98));
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .brand-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .brand-icon span {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 1px;
+      display: inline-block;
+    }
+
+    .status-tag {
+      color: var(--text-muted);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    /* Main Content */
+    .hub-main {
+      flex: 1;
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hub-header {
+      margin-bottom: 28px;
+    }
+
+    .hub-title {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 0 0 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .hub-sub {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin: 0;
+    }
+
+    /* Module Grid */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 780px) {
+      .game-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .game-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 22px;
+      text-align: left;
+      color: var(--text-main);
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 220px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .game-card:hover:not(.locked) {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .game-card:active:not(.locked) {
+      transform: translateY(-1px);
+    }
+
+    .game-card.locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      background: rgba(245, 166, 0, 0.12);
+      border: 1px solid rgba(245, 166, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 16px;
+    }
+
+    .game-card.locked .card-icon {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+    }
+
+    .card-badge {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 9px;
+      border-radius: 4px;
+      background: rgba(245, 166, 0, 0.14);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .game-card.locked .card-badge {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0 0 8px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 20px;
+      line-height: 1.45;
+    }
+
+    .card-action {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .game-card.locked .card-action {
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .hub-footer {
+      padding: 15px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="hub-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <span>BYPASS TERMINAL</span>
+      </div>
+      <div class="status-tag">
+        <span class="status-dot"></span>
+        <span>SYSTEM READY</span>
+      </div>
+    </header>
+
+    <main class="hub-main">
+      <div class="hub-header">
+        <h1 class="hub-title">Select Security Protocol</h1>
+        <p class="hub-sub">Choose a bypass module to initiate</p>
+      </div>
+
+      <div class="game-grid" id="moduleGrid">
+        <!-- Module 01: Unlocked -->
+        <a href="packet-recall.html" class="game-card" data-active="true">
+          <div>
+            <div class="card-top">
+              <div class="card-icon">&#9670;</div>
+              <span class="card-badge">Module 01</span>
+            </div>
+            <h2 class="card-title">Packet Recall</h2>
+            <p class="card-desc">Memorize incoming symbol packets and input target indices in reverse order.</p>
+          </div>
+          <div class="card-action">Launch Protocol &rarr;</div>
+        </a>
+
+        <!-- Module 02: Unlocked -->
+        <a href="latin-square.html" class="game-card" data-active="true">
+          <div>
+            <div class="card-top">
+              <div class="card-icon">&#9638;</div>
+              <span class="card-badge">Module 02</span>
+            </div>
+            <h2 class="card-title">Latin Square</h2>
+            <p class="card-desc">Complete the 5×5 signal matrix with each digit appearing once per row and column.</p>
+          </div>
+          <div class="card-action">Launch Protocol &rarr;</div>
+        </a>
+
+        <!-- Module 03: Locked -->
+        <div class="game-card locked" data-active="false" aria-disabled="true">
+          <div>
+            <div class="card-top">
+              <div class="card-icon">&#9673;</div>
+              <span class="card-badge">Locked</span>
+            </div>
+            <h2 class="card-title">Module 03</h2>
+            <p class="card-desc">Additional security minigame slot ready for integration.</p>
+          </div>
+          <div class="card-action">Offline</div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="hub-footer">
+      <span id="activeCount">2 / 3 MODULES ACTIVE</span>
+      <span>SELECT A MODULE TO BEGIN</span>
+    </footer>
+  </div>
+
+  <script>
+    const cards = document.querySelectorAll("#moduleGrid .game-card");
+    const activeCards = document.querySelectorAll('#moduleGrid .game-card[data-active="true"]');
+    document.getElementById("activeCount").textContent =
+      `${activeCards.length} / ${cards.length} MODULES ACTIVE`;
+  </script>
+</body>
+</html>
