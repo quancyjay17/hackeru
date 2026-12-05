@@ -400,13 +400,23 @@
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.12s, border-color 0.12s, color 0.12s;
+      transition: background 0.12s, border-color 0.12s, color 0.12s, opacity 0.15s;
     }
 
-    .num-btn:hover {
+    .num-btn:hover:not(:disabled) {
       background: var(--accent-dim);
       border-color: var(--accent);
       color: var(--accent-bright);
+    }
+
+    .num-btn.used,
+    .num-btn:disabled {
+      opacity: 0.28;
+      background: rgba(255, 255, 255, 0.02);
+      border-color: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      box-shadow: none;
     }
 
     .clear-btn {
@@ -535,7 +545,7 @@
           </button>
           <button class="diff-btn" data-gps="boosting" type="button">
             <span class="diff-name">Boosting GPS</span>
-            <span class="diff-meta">6–8 rounds (50% = 7) · 2 mistakes · 60s/round</span>
+            <span class="diff-meta">6–8 rounds · 2 mistakes · 60s/round</span>
           </button>
         </div>
 
@@ -762,7 +772,6 @@
       const clues = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
       const pickedKeys = new Set();
 
-      // Guarantee at least 1 clue per row and 1 clue per column (5 cells)
       const rowOrder = shuffle([0, 1, 2, 3, 4]);
       const colOrder = shuffle([0, 1, 2, 3, 4]);
       for (let i = 0; i < SIZE; i++) {
@@ -772,7 +781,6 @@
         pickedKeys.add(`${r},${c}`);
       }
 
-      // Add remaining 6 clues randomly for 11 total clues
       const allCoords = [];
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
@@ -805,6 +813,27 @@
       }
     }
 
+    function getDigitCount(num) {
+      let count = 0;
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (state.grid[r][c] === num) {
+            count += 1;
+          }
+        }
+      }
+      return count;
+    }
+
+    function updateNumpadState() {
+      el.numpad.querySelectorAll(".num-btn").forEach(btn => {
+        const num = Number(btn.dataset.num);
+        const isExhausted = getDigitCount(num) >= SIZE;
+        btn.disabled = isExhausted;
+        btn.classList.toggle("used", isExhausted);
+      });
+    }
+
     function renderBoard() {
       el.board.innerHTML = "";
       for (let r = 0; r < SIZE; r++) {
@@ -835,6 +864,7 @@
           el.board.appendChild(cell);
         }
       }
+      updateNumpadState();
     }
 
     function isRoundSolved() {
@@ -850,6 +880,8 @@
 
     function enterNumber(num) {
       if (state.mode !== "play") return;
+      if (getDigitCount(num) >= SIZE) return;
+
       const r = state.selectedRow;
       const c = state.selectedCol;
       if (state.clues[r][c]) return;
@@ -990,7 +1022,10 @@
 
       if (state.mode === "play") {
         if (["1", "2", "3", "4", "5"].includes(e.key)) {
-          enterNumber(Number(e.key));
+          const num = Number(e.key);
+          if (getDigitCount(num) < SIZE) {
+            enterNumber(num);
+          }
         } else if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") {
           e.preventDefault();
           clearSelectedCell();
