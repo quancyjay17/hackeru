@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nonogram Matrix — Bypass Terminal</title>
+  <style>
+    :root {
+      --bg-dark: #0e141b;
+      --bg-panel: #151e28;
+      --bg-cell: rgba(255, 255, 255, 0.03);
+      --bg-cross: rgba(255, 255, 255, 0.015);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --accent: #f5a600;
+      --accent-bright: #ffb81c;
+      --accent-dim: rgba(245, 166, 0, 0.16);
+      --text-main: #eef2f6;
+      --text-muted: #7d8a99;
+      --danger: #e5484d;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 25% 20%, #1b2634 0%, var(--bg-dark) 70%);
+      color: var(--text-main);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .game-shell {
+      width: min(920px, 96vw);
+      height: min(650px, 94vh);
+      background: linear-gradient(180deg, rgba(21, 30, 40, 0.94), rgba(14, 20, 27, 0.97));
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .brand-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .brand-box {
+      width: 7px;
+      height: 7px;
+      background: var(--accent);
+      border-radius: 1px;
+      display: inline-block;
+      border: none;
+      padding: 0;
+    }
+
+    .brand-box.mid-trigger {
+      cursor: pointer;
+      transition: transform 0.14s, background 0.14s, box-shadow 0.14s;
+    }
+
+    .brand-box.mid-trigger:hover {
+      background: var(--accent-bright);
+      transform: scale(1.35);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .home-btn,
+    .abort-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .home-btn {
+      border-color: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+
+    .home-btn:hover {
+      color: var(--accent);
+      border-color: rgba(245, 166, 0, 0.45);
+      background: rgba(245, 166, 0, 0.08);
+    }
+
+    .abort-btn:hover {
+      color: var(--text-main);
+      border-color: var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    /* Sub-header */
+    .sub-header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 12px 24px 0;
+      font-size: 13px;
+      min-height: 36px;
+    }
+
+    .sub-header.hidden {
+      visibility: hidden;
+    }
+
+    .lives-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+    }
+
+    .life-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(245, 166, 0, 0.5);
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .dot.used {
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: none;
+      transform: scale(0.85);
+    }
+
+    .status-banner {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .status-banner.matched {
+      color: var(--accent-bright);
+      font-weight: 600;
+    }
+
+    .filled-label {
+      justify-self: end;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filled-label strong {
+      color: var(--accent-bright);
+      font-weight: 700;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 24px;
+      text-align: center;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Intro */
+    .chip-icon {
+      width: 44px;
+      height: 44px;
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 20px;
+      font-weight: 700;
+      background: var(--accent-dim);
+    }
+
+    .intro-title {
+      font-size: 22px;
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+
+    .intro-sub {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin: 0 0 22px;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #11161d;
+      border: none;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 11px 26px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-bright);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Nonogram Grid */
+    .nono-table {
+      display: grid;
+      grid-template-columns: 64px repeat(6, 52px);
+      grid-template-rows: 56px repeat(6, 52px);
+      gap: 3px;
+      margin-bottom: 12px;
+    }
+
+    .corner-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .col-clue {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-bright);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      transition: color 0.15s, opacity 0.15s;
+    }
+
+    .row-clue {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      padding-right: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-bright);
+      font-variant-numeric: tabular-nums;
+      transition: color 0.15s, opacity 0.15s;
+    }
+
+    .col-clue.done,
+    .row-clue.done {
+      color: var(--text-muted);
+      opacity: 0.55;
+    }
+
+    .nono-cell {
+      width: 52px;
+      height: 52px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--bg-cell);
+      color: var(--text-muted);
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.1s, border-color 0.1s, transform 0.08s;
+    }
+
+    .nono-cell:hover {
+      border-color: rgba(245, 166, 0, 0.55);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nono-cell.filled {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      color: #11161d;
+    }
+
+    .nono-cell.crossed {
+      background: var(--bg-cross);
+      border-color: rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+    }
+
+    .nono-cell.error {
+      border-color: var(--danger) !important;
+      animation: shake 0.25s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .help-caption {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* End Screen */
+    .status-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 14px;
+    }
+
+    .status-circle.fail {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .end-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0 0 8px;
+    }
+
+    .end-sub {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin: 0 0 22px;
+    }
+
+    /* Bottom Timer Bar */
+    .timer-footer {
+      padding: 0 22px 16px;
+    }
+
+    .timer-row {
+      display: flex;
+      justify-content: flex-end;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 6px;
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transition: width 0.08s linear, background 0.3s;
+    }
+
+    .timer-fill.low {
+      background: var(--danger);
+    }
+
+    /* Password Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 10, 15, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(380px, 94vw);
+      background: linear-gradient(180deg, #18222f, #101720);
+      border: 1px solid rgba(245, 166, 0, 0.35);
+      border-radius: 8px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      text-align: left;
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent-bright);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .modal-sub {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(10, 15, 21, 0.9);
+      color: var(--text-main);
+      font-size: 14px;
+      margin-bottom: 8px;
+      user-select: text;
+    }
+
+    .modal-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .modal-error {
+      min-height: 18px;
+      font-size: 12px;
+      color: var(--danger);
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .modal-cancel {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 8px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .modal-cancel:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell" role="application" aria-label="Nonogram Matrix">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" id="brandBoxes">
+          <span class="brand-box" aria-hidden="true"></span>
+          <button class="brand-box mid-trigger" id="midBoxBtn" type="button" title="Override Terminal" aria-label="Unlock Solver"></button>
+          <span class="brand-box" aria-hidden="true"></span>
+        </div>
+        <span>NONOGRAM MATRIX</span>
+      </div>
+      <div class="top-actions">
+        <a href="index.html" class="home-btn" id="homeBtn" title="Return to Minigame Menu">&#8962; Home</a>
+        <button class="abort-btn" id="abortBtn" type="button">Esc to abort</button>
+      </div>
+    </header>
+
+    <div class="sub-header hidden" id="subHeader">
+      <div class="lives-wrap">
+        <span>Lives</span>
+        <div class="life-dots" id="lifeDots">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+      <div class="status-banner" id="statusBanner"></div>
+      <div class="filled-label">Filled <strong id="filledCount">0/0</strong></div>
+    </div>
+
+    <main class="stage">
+      <!-- Intro -->
+      <section class="screen active" id="introScreen">
+        <div class="chip-icon" aria-hidden="true">&#9635;</div>
+        <h1 class="intro-title">Preparing The Machine</h1>
+        <p class="intro-sub">Fill the cells the row and column numbers describe</p>
+        <button class="primary-btn" id="startBtn" type="button">Initiate Matrix</button>
+      </section>
+
+      <!-- Play -->
+      <section class="screen" id="playScreen">
+        <div class="nono-table" id="nonoTable" role="grid" aria-label="6 by 6 Nonogram Matrix"></div>
+        <div class="help-caption">Left click fills a cell, right click crosses it out</div>
+      </section>
+
+      <!-- End -->
+      <section class="screen" id="endScreen">
+        <div class="status-circle" id="statusCircle">&#10003;</div>
+        <h2 class="end-title" id="endTitle">You have successfully assembled the parts</h2>
+        <p class="end-sub" id="endSub">Access pattern matched.</p>
+        <button class="primary-btn" id="retryBtn" type="button">Play Again</button>
+      </section>
+    </main>
+
+    <footer class="timer-footer">
+      <div class="timer-row">
+        <span id="timerText">90.0s</span>
+      </div>
+      <div class="timer-track">
+        <div class="timer-fill" id="timerFill"></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Password Modal -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <form class="modal-card" id="authForm">
+      <h2 class="modal-title" id="authTitle">Secret Access</h2>
+      <p class="modal-sub">Enter passcode to access secret content</p>
+      <input class="modal-input" id="passInput" type="password" placeholder="Passcode" autocomplete="off" />
+      <div class="modal-error" id="passError"></div>
+      <div class="modal-actions">
+        <button class="modal-cancel" id="cancelAuthBtn" type="button">Cancel</button>
+        <button class="primary-btn" type="submit">Unlock</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const SIZE = 6;
+    const TOTAL_TIME = 90.0;
+    const MAX_LIVES = 3;
+    const SOLVER_PASSCODE = "SweetL1pz";
+    const SOLVER_PAGE = "nonogram-solver.html";
+
+    // Cell states: 0 = empty, 1 = filled, 2 = crossed
+    const state = {
+      mode: "intro", // intro | play | end
+      livesLost: 0,
+      timeLeft: TOTAL_TIME,
+      solution: [],
+      rowClues: [],
+      colClues: [],
+      targetFilled: 0,
+      cells: [],
+      errorKey: null,
+      rafId: null,
+      lastFrameTime: null,
+      finishTimerId: null
+    };
+
+    const el = {
+      subHeader: document.getElementById("subHeader"),
+      lifeDots: document.getElementById("lifeDots"),
+      statusBanner: document.getElementById("statusBanner"),
+      filledCount: document.getElementById("filledCount"),
+      introScreen: document.getElementById("introScreen"),
+      playScreen: document.getElementById("playScreen"),
+      endScreen: document.getElementById("endScreen"),
+      nonoTable: document.getElementById("nonoTable"),
+      statusCircle: document.getElementById("statusCircle"),
+      endTitle: document.getElementById("endTitle"),
+      endSub: document.getElementById("endSub"),
+      timerText: document.getElementById("timerText"),
+      timerFill: document.getElementById("timerFill"),
+      startBtn: document.getElementById("startBtn"),
+      retryBtn: document.getElementById("retryBtn"),
+      abortBtn: document.getElementById("abortBtn"),
+      homeBtn: document.getElementById("homeBtn"),
+      midBoxBtn: document.getElementById("midBoxBtn"),
+      authModal: document.getElementById("authModal"),
+      authForm: document.getElementById("authForm"),
+      passInput: document.getElementById("passInput"),
+      passError: document.getElementById("passError"),
+      cancelAuthBtn: document.getElementById("cancelAuthBtn")
+    };
+
+    function openAuthModal() {
+      el.passInput.value = "";
+      el.passError.textContent = "";
+      el.authModal.classList.add("open");
+      setTimeout(() => el.passInput.focus(), 20);
+    }
+
+    function closeAuthModal() {
+      el.authModal.classList.remove("open");
+      el.passInput.value = "";
+      el.passError.textContent = "";
+    }
+
+    el.midBoxBtn.addEventListener("click", openAuthModal);
+    el.cancelAuthBtn.addEventListener("click", closeAuthModal);
+
+    el.authModal.addEventListener("click", (e) => {
+      if (e.target === el.authModal) closeAuthModal();
+    });
+
+    el.authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (el.passInput.value === SOLVER_PASSCODE) {
+        clearTimers();
+        window.location.href = SOLVER_PAGE;
+      } else {
+        el.passError.textContent = "Invalid passcode.";
+        el.passInput.select();
+      }
+    });
+
+    let audioCtx = null;
+    function playTone(freq, duration = 0.07, type = "triangle", gainVal = 0.045) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function computeLineClues(line) {
+      const clues = [];
+      let run = 0;
+      for (const val of line) {
+        if (val === 1) {
+          run += 1;
+        } else if (run > 0) {
+          clues.push(run);
+          run = 0;
+        }
+      }
+      if (run > 0) clues.push(run);
+      return clues.length > 0 ? clues : [0];
+    }
+
+    function isLineComplete(playerLine, targetClue) {
+      const filledBinary = playerLine.map(v => (v === 1 ? 1 : 0));
+      const actualClue = computeLineClues(filledBinary);
+      if (actualClue.length !== targetClue.length) return false;
+      return actualClue.every((n, i) => n === targetClue[i]);
+    }
+
+    function generatePuzzle() {
+      let solution;
+      let total = 0;
+
+      while (true) {
+        solution = Array.from({ length: SIZE }, () =>
+          Array.from({ length: SIZE }, () => (Math.random() < 0.62 ? 1 : 0))
+        );
+
+        total = solution.flat().reduce((acc, v) => acc + v, 0);
+        if (total < 16 || total > 26) continue;
+
+        const allRowsHaveCell = solution.every(row => row.some(v => v === 1));
+        const allColsHaveCell = Array.from({ length: SIZE }, (_, c) =>
+          solution.some(row => row[c] === 1)
+        ).every(Boolean);
+
+        if (allRowsHaveCell && allColsHaveCell) break;
+      }
+
+      const rowClues = solution.map(row => computeLineClues(row));
+      const colClues = Array.from({ length: SIZE }, (_, c) =>
+        computeLineClues(solution.map(row => row[c]))
+      );
+
+      return { solution, rowClues, colClues, targetFilled: total };
+    }
+
+    function clearTimers() {
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      if (state.finishTimerId) {
+        clearTimeout(state.finishTimerId);
+        state.finishTimerId = null;
+      }
+      state.lastFrameTime = null;
+    }
+
+    function showScreen(name) {
+      [el.introScreen, el.playScreen, el.endScreen].forEach(s => s.classList.remove("active"));
+      if (name === "intro") el.introScreen.classList.add("active");
+      if (name === "play") el.playScreen.classList.add("active");
+      if (name === "end") el.endScreen.classList.add("active");
+    }
+
+    function renderLives() {
+      const dots = el.lifeDots.querySelectorAll(".dot");
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle("used", idx < state.livesLost);
+      });
+    }
+
+    function renderTimer() {
+      const clamped = Math.max(0, state.timeLeft);
+      el.timerText.textContent = `${clamped.toFixed(1)}s`;
+      const ratio = clamped / TOTAL_TIME;
+      el.timerFill.style.width = `${ratio * 100}%`;
+      el.timerFill.classList.toggle("low", ratio <= 0.22);
+    }
+
+    function startCountdown() {
+      clearTimers();
+      state.lastFrameTime = performance.now();
+      const tick = (now) => {
+        if (state.mode !== "play") return;
+        const dt = (now - state.lastFrameTime) / 1000;
+        state.lastFrameTime = now;
+        state.timeLeft -= dt;
+        renderTimer();
+
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          renderTimer();
+          finishGame(false, "Time expired", "The machine timer ran out.");
+          return;
+        }
+        state.rafId = requestAnimationFrame(tick);
+      };
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    function getFilledCount() {
+      let count = 0;
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (state.cells[r][c] === 1) count += 1;
+        }
+      }
+      return count;
+    }
+
+    function isMatrixComplete() {
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (state.solution[r][c] === 1 && state.cells[r][c] !== 1) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    function renderGrid() {
+      el.nonoTable.innerHTML = "";
+
+      const corner = document.createElement("div");
+      corner.className = "corner-cell";
+      el.nonoTable.appendChild(corner);
+
+      for (let c = 0; c < SIZE; c++) {
+        const colLine = state.cells.map(row => row[c]);
+        const colDiv = document.createElement("div");
+        colDiv.className = "col-clue" + (isLineComplete(colLine, state.colClues[c]) ? " done" : "");
+        state.colClues[c].forEach(num => {
+          const span = document.createElement("span");
+          span.textContent = String(num);
+          colDiv.appendChild(span);
+        });
+        el.nonoTable.appendChild(colDiv);
+      }
+
+      for (let r = 0; r < SIZE; r++) {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "row-clue" + (isLineComplete(state.cells[r], state.rowClues[r]) ? " done" : "");
+        state.rowClues[r].forEach(num => {
+          const span = document.createElement("span");
+          span.textContent = String(num);
+          rowDiv.appendChild(span);
+        });
+        el.nonoTable.appendChild(rowDiv);
+
+        for (let c = 0; c < SIZE; c++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "nono-cell";
+          btn.setAttribute("role", "gridcell");
+
+          const val = state.cells[r][c];
+          if (val === 1) btn.classList.add("filled");
+          if (val === 2) {
+            btn.classList.add("crossed");
+            btn.textContent = "✕";
+          }
+          if (state.errorKey === `${r},${c}`) {
+            btn.classList.add("error");
+          }
+
+          btn.addEventListener("click", (e) => {
+            if (e.shiftKey) {
+              handleCrossCell(r, c);
+            } else {
+              handleFillCell(r, c);
+            }
+          });
+
+          btn.addEventListener("contextmenu", (e) => {
+            e.preventDefault();
+            handleCrossCell(r, c);
+          });
+
+          el.nonoTable.appendChild(btn);
+        }
+      }
+
+      const filled = getFilledCount();
+      el.filledCount.textContent = `${filled}/${state.targetFilled}`;
+
+      if (isMatrixComplete()) {
+        el.statusBanner.textContent = "Access pattern matched";
+        el.statusBanner.classList.add("matched");
+      } else {
+        el.statusBanner.textContent = "";
+        el.statusBanner.classList.remove("matched");
+      }
+    }
+
+    function handleFillCell(r, c) {
+      if (state.mode !== "play") return;
+      if (state.cells[r][c] === 1) return;
+
+      if (state.solution[r][c] === 1) {
+        state.cells[r][c] = 1;
+        state.errorKey = null;
+        playTone(540 + getFilledCount() * 10, 0.06, "triangle", 0.045);
+        renderGrid();
+
+        if (isMatrixComplete()) {
+          clearTimers();
+          state.mode = "end";
+          playTone(820, 0.16, "triangle", 0.06);
+          state.finishTimerId = setTimeout(() => {
+            finishGame(
+              true,
+              "You have successfully assembled the parts",
+              "Access pattern matched."
+            );
+          }, 550);
+        }
+      } else {
+        state.livesLost += 1;
+        state.errorKey = `${r},${c}`;
+        playTone(170, 0.18, "sawtooth", 0.05);
+        renderLives();
+        renderGrid();
+
+        setTimeout(() => {
+          state.errorKey = null;
+          renderGrid();
+        }, 280);
+
+        if (state.livesLost >= MAX_LIVES) {
+          clearTimers();
+          state.mode = "end";
+          state.finishTimerId = setTimeout(() => {
+            finishGame(false, "Machine lockout", "Too many incorrect cell fills.");
+          }, 450);
+        }
+      }
+    }
+
+    function handleCrossCell(r, c) {
+      if (state.mode !== "play") return;
+      if (state.cells[r][c] === 1) return;
+
+      state.cells[r][c] = state.cells[r][c] === 2 ? 0 : 2;
+      playTone(360, 0.05, "sine", 0.035);
+      renderGrid();
+    }
+
+    function startNewGame() {
+      clearTimers();
+      const puzzle = generatePuzzle();
+      state.mode = "play";
+      state.livesLost = 0;
+      state.timeLeft = TOTAL_TIME;
+      state.solution = puzzle.solution;
+      state.rowClues = puzzle.rowClues;
+      state.colClues = puzzle.colClues;
+      state.targetFilled = puzzle.targetFilled;
+      state.errorKey = null;
+      state.cells = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+
+      renderLives();
+      renderTimer();
+      renderGrid();
+      el.subHeader.classList.remove("hidden");
+      showScreen("play");
+      startCountdown();
+    }
+
+    function finishGame(won, title, subtitle) {
+      clearTimers();
+      state.mode = "end";
+      el.statusCircle.classList.toggle("fail", !won);
+      el.statusCircle.innerHTML = won ? "&#10003;" : "&#10005;";
+      el.endTitle.textContent = title;
+      el.endSub.textContent = subtitle;
+      showScreen("end");
+    }
+
+    function abortToIntro() {
+      clearTimers();
+      state.mode = "intro";
+      state.livesLost = 0;
+      state.timeLeft = TOTAL_TIME;
+      renderLives();
+      renderTimer();
+      el.subHeader.classList.add("hidden");
+      showScreen("intro");
+    }
+
+    el.startBtn.addEventListener("click", startNewGame);
+    el.retryBtn.addEventListener("click", startNewGame);
+    el.abortBtn.addEventListener("click", abortToIntro);
+    el.homeBtn.addEventListener("click", clearTimers);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (el.authModal.classList.contains("open")) {
+          closeAuthModal();
+          return;
+        }
+        if (state.mode !== "intro") abortToIntro();
+        return;
+      }
+
+      if (el.authModal.classList.contains("open")) return;
+
+      if ((state.mode === "intro" || state.mode === "end") && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        startNewGame();
+      }
+    });
+
+    renderTimer();
+  </script>
+</body>
+</html>
