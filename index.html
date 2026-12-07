@@ -277,7 +277,7 @@
       font-weight: 700;
     }
 
-    .switch-user-btn {
+    .logout-btn {
       background: transparent;
       border: 1px solid rgba(255, 255, 255, 0.1);
       color: var(--text-muted);
@@ -290,7 +290,7 @@
       transition: color 0.15s, border-color 0.15s, background 0.15s;
     }
 
-    .switch-user-btn:hover {
+    .logout-btn:hover {
       color: var(--text-main);
       border-color: rgba(245, 166, 0, 0.45);
       background: rgba(245, 166, 0, 0.08);
@@ -677,7 +677,7 @@
             <span>ACTIVE USER:</span>
             <strong id="activeOperatorName">NONE</strong>
           </div>
-          <button type="button" class="switch-user-btn" id="switchUserBtn">Switch User</button>
+          <button type="button" class="logout-btn" id="logoutBtn">Logout</button>
           <div class="system-status">
             <span class="status-dot" aria-hidden="true"></span>
             <span>SYSTEM READY</span>
@@ -918,8 +918,9 @@
     const SHARED_MSG = "someone is using this account, yan kasi share share kapa ng account";
     const SESSION_KEY = "bypass_terminal_active_user";
     const DEVICE_ID_KEY = "bypass_terminal_device_id";
-    const STALE_SESSION_MS = 120000;
-    const HEARTBEAT_MS = 10000;
+    const NAV_FLAG_KEY = "bypass_terminal_navigating_module";
+    const STALE_SESSION_MS = 15000;
+    const HEARTBEAT_MS = 5000;
 
     const app = initializeApp(FIREBASE_CONFIG);
     const db = getDatabase(app);
@@ -941,7 +942,7 @@
     const authError = document.getElementById("authError");
     const authSubmitBtn = document.getElementById("authSubmitBtn");
     const activeOperatorName = document.getElementById("activeOperatorName");
-    const switchUserBtn = document.getElementById("switchUserBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
     const footerUserStatus = document.getElementById("footerUserStatus");
 
     const scrollArea = document.getElementById("scrollArea");
@@ -952,6 +953,7 @@
     let currentSessionRef = null;
     let unsubscribeWatcher = null;
     let heartbeatTimer = null;
+    let isNavigatingToModule = false;
 
     function maskUsername(username) {
       const clean = username.trim().toLowerCase();
@@ -1004,7 +1006,7 @@
       renderOnlineUsers();
     });
 
-    setInterval(renderOnlineUsers, 5000);
+    setInterval(renderOnlineUsers, 2500);
 
     function stopWatcherAndHeartbeat() {
       if (unsubscribeWatcher) {
@@ -1017,21 +1019,60 @@
       }
     }
 
+    function releaseSessionImmediateKeepalive(username) {
+      if (!username || !FIREBASE_CONFIG.databaseURL) return;
+      const baseUrl = FIREBASE_CONFIG.databaseURL.replace(/\/$/, "");
+      const url = `${baseUrl}/activeSessions/${encodeURIComponent(username)}.json`;
+      try {
+        fetch(url, { method: "DELETE", keepalive: true }).catch(() => {});
+      } catch (_) {}
+    }
+
     async function releaseCurrentSession() {
+      const userToRelease = (
+        currentClaimedUser ||
+        sessionStorage.getItem(SESSION_KEY) ||
+        ""
+      ).trim().toLowerCase();
+
       stopWatcherAndHeartbeat();
-      if (currentSessionRef) {
+
+      if (userToRelease) {
+        releaseSessionImmediateKeepalive(userToRelease);
+        const sRef = currentSessionRef || ref(db, `activeSessions/${userToRelease}`);
         try {
-          await onDisconnect(currentSessionRef).cancel();
-          await remove(currentSessionRef);
+          await onDisconnect(sRef).cancel();
+          await remove(sRef);
         } catch (_) {}
-        currentSessionRef = null;
       }
+
+      currentSessionRef = null;
       currentClaimedUser = null;
       sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(NAV_FLAG_KEY);
     }
+
+    function syncModuleLinks(username) {
+      const links = document.querySelectorAll('a.game-card[data-active="true"]');
+      links.forEach((link) => {
+        const baseHref = link.getAttribute("href").split("?")[0];
+        link.setAttribute(
+          "href",
+          username ? `${baseHref}?user=${encodeURIComponent(username)}` : baseHref
+        );
+      });
+    }
+
+    document.querySelectorAll('a.game-card[data-active="true"]').forEach((link) => {
+      link.addEventListener("click", () => {
+        isNavigatingToModule = true;
+        sessionStorage.setItem(NAV_FLAG_KEY, "1");
+      });
+    });
 
     function applyUser(username) {
       sessionStorage.setItem(SESSION_KEY, username);
+      syncModuleLinks(username);
       activeOperatorName.textContent = username.toUpperCase();
       footerUserStatus.textContent = `CURRENTLY IN USE BY: ${username.toUpperCase()}`;
       terminalShell.classList.remove("locked");
@@ -1104,6 +1145,23 @@
       return true;
     }
 
+    function handleTabExit() {
+      if (isNavigatingToModule) return;
+      stopWatcherAndHeartbeat();
+      sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(NAV_FLAG_KEY);
+      if (currentClaimedUser) {
+        releaseSessionImmediateKeepalive(currentClaimedUser);
+      }
+      if (currentSessionRef) {
+        onDisconnect(currentSessionRef).cancel().catch(() => {});
+        remove(currentSessionRef).catch(() => {});
+      }
+    }
+
+    window.addEventListener("pagehide", handleTabExit);
+    window.addEventListener("beforeunload", handleTabExit);
+
     authForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const entered = usernameInput.value.trim().toLowerCase();
@@ -1142,11 +1200,20 @@
       }
     });
 
-    switchUserBtn.addEventListener("click", async () => {
-      await releaseCurrentSession();
-      activeOperatorName.textContent = "NONE";
-      footerUserStatus.textContent = "SELECT A MODULE TO BEGIN";
-      openAuthModal("");
+    logoutBtn.addEventListener("click", async () => {
+      logoutBtn.disabled = true;
+      try {
+        await releaseCurrentSession();
+        syncModuleLinks("");
+        if (window.location.search) {
+          window.history.replaceState({}, "", window.location.pathname);
+        }
+        activeOperatorName.textContent = "NONE";
+        footerUserStatus.textContent = "LOGGED OUT — SELECT A MODULE TO BEGIN";
+        openAuthModal("");
+      } finally {
+        logoutBtn.disabled = false;
+      }
     });
 
     function updateScrollCue() {
@@ -1165,6 +1232,7 @@
     window.addEventListener("resize", updateScrollCue);
 
     (async () => {
+      sessionStorage.removeItem(NAV_FLAG_KEY);
       const savedUser = sessionStorage.getItem(SESSION_KEY);
       if (savedUser && ALLOWED_USERS.map((u) => u.toLowerCase()).includes(savedUser.toLowerCase())) {
         const normSaved = savedUser.toLowerCase();

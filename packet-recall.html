@@ -16,6 +16,7 @@
       --text-main: #eef2f6;
       --text-muted: #7d8a99;
       --danger: #e5484d;
+      --danger-dim: rgba(229, 72, 77, 0.16);
       --success: #30a46c;
     }
 
@@ -408,8 +409,19 @@
       background: var(--accent-dim);
     }
 
-    .slot-box.shake {
+    .slot-box.slot-wrong {
       animation: shake 0.3s ease;
+      border-color: var(--danger);
+      background: var(--danger-dim);
+    }
+
+    .slot-box.slot-wrong .sym-solid-circle,
+    .slot-box.slot-wrong .sym-square,
+    .slot-box.slot-wrong .sym-diamond {
+      background: var(--danger);
+    }
+
+    .slot-box.slot-wrong .sym-ring-circle {
       border-color: var(--danger);
     }
 
@@ -959,7 +971,7 @@
       el.undoBtn.disabled = true;
     }
 
-    function renderSlots(shake = false) {
+    function renderSlots(wrongFlags = null) {
       el.targetSlots.innerHTML = "";
       state.entryOrder.forEach((packetNum, idx) => {
         const group = document.createElement("div");
@@ -978,8 +990,9 @@
           box.classList.add("filled");
           box.appendChild(createSymbolEl(state.inputs[idx]));
         }
-        if (shake) {
-          box.classList.add("shake");
+        if (wrongFlags && wrongFlags[idx]) {
+          box.classList.remove("filled");
+          box.classList.add("slot-wrong");
         }
 
         group.appendChild(label);
@@ -1013,7 +1026,8 @@
     function validateRound() {
       const rounds = getRounds();
       const expected = state.entryOrder.map(packetNum => state.sequence[packetNum - 1]);
-      const isCorrect = expected.every((sym, i) => sym === state.inputs[i]);
+      const wrongFlags = expected.map((sym, i) => sym !== state.inputs[i]);
+      const isCorrect = wrongFlags.every(wrong => !wrong);
 
       if (isCorrect) {
         playTone(760, 0.12, "triangle", 0.06);
@@ -1028,7 +1042,7 @@
       } else {
         state.errors += 1;
         renderErrors();
-        renderSlots(true);
+        renderSlots(wrongFlags);
         playTone(170, 0.2, "sawtooth", 0.05);
 
         if (state.errors >= MAX_ERRORS) {
@@ -1081,6 +1095,7 @@
 
     el.homeBtn.addEventListener("click", () => {
       clearTimers();
+      sessionStorage.setItem("bypass_terminal_navigating_module", "1");
     });
 
     el.keypad.querySelectorAll(".key-btn").forEach(btn => {
@@ -1119,6 +1134,151 @@
     });
 
     renderTimer();
+  </script>
+
+  <!-- Keeps User Online + Redirects to index.html on Refresh / Invalid Session -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      get,
+      set,
+      onValue,
+      onDisconnect,
+      remove
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDsS_TaIUNB1kz2S8cFls3WhZThsIMzSe0",
+      authDomain: "bypass-terminal-v2.firebaseapp.com",
+      databaseURL: "https://bypass-terminal-v2-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "bypass-terminal-v2",
+      storageBucket: "bypass-terminal-v2.firebasestorage.app",
+      messagingSenderId: "129195972166",
+      appId: "1:129195972166:web:adcf9687eeb3f5fb2f5c47",
+      measurementId: "G-B38D6ER54M"
+    };
+
+    const ALLOWED_USERS = [
+      "jahb1",
+      "alb3rt",
+      "micha3l",
+      "ol3g",
+      "y0m",
+      "n8than",
+      "rey2",
+      "mons1",
+      "z4ne"
+    ];
+
+    const SESSION_KEY = "bypass_terminal_active_user";
+    const DEVICE_ID_KEY = "bypass_terminal_device_id";
+    const NAV_FLAG_KEY = "bypass_terminal_navigating_module";
+    const STALE_SESSION_MS = 15000;
+    const HEARTBEAT_MS = 5000;
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = getDatabase(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const queryUser = (params.get("user") || "").trim().toLowerCase();
+    const storedUser = (sessionStorage.getItem(SESSION_KEY) || "").trim().toLowerCase();
+    const activeUser = queryUser || storedUser;
+    const deviceId = sessionStorage.getItem(DEVICE_ID_KEY) || "";
+    const cameFromMenu = sessionStorage.getItem(NAV_FLAG_KEY) === "1";
+
+    const navEntry = performance.getEntriesByType("navigation")[0];
+    const isReload = navEntry && navEntry.type === "reload";
+
+    let heartbeatTimer = null;
+    let unsub = null;
+    let isReturningToMenu = false;
+
+    function releaseSessionKeepalive(username) {
+      if (!username || !FIREBASE_CONFIG.databaseURL) return;
+      const baseUrl = FIREBASE_CONFIG.databaseURL.replace(/\/$/, "");
+      const url = `${baseUrl}/activeSessions/${encodeURIComponent(username)}.json`;
+      try {
+        fetch(url, { method: "DELETE", keepalive: true }).catch(() => {});
+      } catch (_) {}
+    }
+
+    async function kickBackToIndex() {
+      if (isReturningToMenu) return;
+      isReturningToMenu = true;
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      if (unsub) unsub();
+      if (activeUser) {
+        releaseSessionKeepalive(activeUser);
+        try {
+          const sRef = ref(db, `activeSessions/${activeUser}`);
+          await onDisconnect(sRef).cancel();
+          await remove(sRef);
+        } catch (_) {}
+      }
+      sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(NAV_FLAG_KEY);
+      window.location.replace("index.html");
+    }
+
+    if (isReload || !activeUser || !deviceId || !ALLOWED_USERS.includes(activeUser)) {
+      kickBackToIndex();
+    } else {
+      sessionStorage.removeItem(NAV_FLAG_KEY);
+      sessionStorage.setItem(SESSION_KEY, activeUser);
+
+      const sRef = ref(db, `activeSessions/${activeUser}`);
+
+      (async () => {
+        try {
+          const snap = await get(sRef);
+          const current = snap.val();
+          const validSession =
+            current &&
+            current.deviceId === deviceId &&
+            typeof current.lastSeen === "number" &&
+            Math.abs(Date.now() - current.lastSeen) <= STALE_SESSION_MS;
+
+          if (!cameFromMenu && !validSession) {
+            kickBackToIndex();
+            return;
+          }
+
+          await set(sRef, {
+            deviceId,
+            lastSeen: Date.now()
+          });
+          onDisconnect(sRef).remove();
+
+          heartbeatTimer = setInterval(() => {
+            if (!isReturningToMenu) {
+              set(sRef, {
+                deviceId,
+                lastSeen: Date.now()
+              }).catch(() => {});
+            }
+          }, HEARTBEAT_MS);
+
+          unsub = onValue(sRef, (liveSnap) => {
+            const val = liveSnap.val();
+            if (!val || val.deviceId !== deviceId) {
+              kickBackToIndex();
+            }
+          });
+        } catch (_) {
+          kickBackToIndex();
+        }
+      })();
+
+      window.addEventListener("pagehide", () => {
+        if (!isReturningToMenu && activeUser && sessionStorage.getItem(NAV_FLAG_KEY) !== "1") {
+          releaseSessionKeepalive(activeUser);
+          onDisconnect(sRef).cancel().catch(() => {});
+          remove(sRef).catch(() => {});
+        }
+      });
+    }
   </script>
 </body>
 </html>

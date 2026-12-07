@@ -6,17 +6,17 @@
   <title>CIRCUIT RHYTHM — Module 05</title>
   <style>
     :root {
-      --bg-backdrop: #22262b;
-      --bg-panel: #2b3037;
-      --bg-lane: #252a30;
-      --bg-key: #3c424a;
-      --border-subtle: rgba(255, 255, 255, 0.07);
-      --amber: #f3a612;
-      --amber-bright: #ffbe2e;
-      --text-main: #d8dee6;
-      --text-muted: #98a2ae;
-      --text-dim: #737d89;
-      --miss-color: #e06c75;
+      --bg-backdrop: #0e141b;
+      --bg-panel: #151e28;
+      --bg-lane: rgba(255, 255, 255, 0.03);
+      --bg-key: rgba(255, 255, 255, 0.05);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --amber: #f5a600;
+      --amber-bright: #ffb81c;
+      --text-main: #eef2f6;
+      --text-muted: #7d8a99;
+      --text-dim: #525d69;
+      --miss-color: #e5484d;
     }
 
     * {
@@ -28,7 +28,7 @@
       margin: 0;
       width: 100%;
       height: 100%;
-      background: var(--bg-backdrop);
+      background: radial-gradient(circle at 25% 20%, #1b2634 0%, var(--bg-backdrop) 70%);
       color: var(--text-main);
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
       overflow: hidden;
@@ -43,21 +43,19 @@
       padding: 16px;
     }
 
-    /* Compact near-square box matching the video */
     .game-frame {
       width: min(520px, 94vw);
       height: min(565px, 92vh);
-      background: var(--bg-panel);
+      background: linear-gradient(180deg, rgba(21, 30, 40, 0.94), rgba(14, 20, 27, 0.97));
       border: 1px solid var(--border-subtle);
-      border-radius: 4px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      border-radius: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
       display: flex;
       flex-direction: column;
       position: relative;
       overflow: hidden;
     }
 
-    /* Top Header Bar */
     .top-header {
       height: 42px;
       padding: 0 16px;
@@ -66,6 +64,7 @@
       justify-content: space-between;
       flex-shrink: 0;
       font-size: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     }
 
     .title-group {
@@ -111,7 +110,6 @@
       color: var(--text-main);
     }
 
-    /* Screens */
     .screen {
       flex: 1;
       display: none;
@@ -124,7 +122,6 @@
       display: flex;
     }
 
-    /* Intro Screen */
     .intro-screen {
       align-items: center;
       justify-content: center;
@@ -155,7 +152,7 @@
       margin: 0 0 7px;
       font-size: 18px;
       font-weight: 700;
-      color: #e4e8ee;
+      color: var(--text-main);
     }
 
     .intro-sub {
@@ -164,7 +161,6 @@
       color: var(--text-muted);
     }
 
-    /* Play Screen */
     .play-screen {
       padding: 2px 20px 14px;
       justify-content: space-between;
@@ -176,19 +172,13 @@
       justify-content: space-between;
       font-size: 11px;
       color: var(--text-muted);
-      padding: 2px 0 6px;
+      padding: 6px 0;
       flex-shrink: 0;
     }
 
     .hud-bar strong {
-      color: #e2e7ed;
+      color: var(--text-main);
       font-weight: 700;
-    }
-
-    .hud-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
     }
 
     .pip-group {
@@ -210,7 +200,6 @@
       transform: scale(0.85);
     }
 
-    /* Highway + Keys Container */
     .highway-area {
       flex: 1;
       display: flex;
@@ -224,6 +213,8 @@
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       background: var(--bg-lane);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
       position: relative;
       overflow: hidden;
       min-height: 0;
@@ -243,11 +234,10 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(243, 166, 18, 0.01) 0%, rgba(243, 166, 18, 0.11) 100%);
+      background: linear-gradient(180deg, rgba(245, 166, 0, 0.01) 0%, rgba(245, 166, 0, 0.12) 100%);
       pointer-events: none;
     }
 
-    /* Horizontal Amber Strike Line */
     .hit-line {
       position: absolute;
       left: 0;
@@ -259,7 +249,6 @@
       pointer-events: none;
     }
 
-    /* Falling Note */
     .note-block {
       position: absolute;
       left: 50%;
@@ -272,7 +261,6 @@
       pointer-events: none;
     }
 
-    /* Judgment Callout */
     .judgment-label {
       position: absolute;
       bottom: 42px;
@@ -292,11 +280,11 @@
     }
 
     .judgment-label.great {
-      color: #f3c246;
+      color: var(--amber);
     }
 
     .judgment-label.okay {
-      color: #c8cfd8;
+      color: var(--text-main);
     }
 
     .judgment-label.miss {
@@ -314,7 +302,6 @@
       }
     }
 
-    /* Bottom Key Caps (A S D J K L) */
     .keys-row {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -326,25 +313,24 @@
     .key-cap {
       height: 34px;
       background: var(--bg-key);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 12px;
       font-weight: 700;
-      color: #cfd6df;
+      color: var(--text-main);
       cursor: pointer;
       transition: transform 0.05s ease, background 0.07s ease, color 0.07s ease;
     }
 
     .key-cap.active {
       background: var(--amber);
-      color: #1b1e22;
+      color: #11161d;
       transform: translateY(1px);
     }
 
-    /* Progress Bar + Label Below Keys (matching video) */
     .footer-progress {
       padding-top: 9px;
       display: flex;
@@ -357,7 +343,7 @@
     .progress-track {
       width: 100%;
       height: 3px;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
       border-radius: 2px;
       overflow: hidden;
     }
@@ -375,7 +361,6 @@
       min-height: 16px;
     }
 
-    /* Complete Screen */
     .complete-screen {
       align-items: center;
       justify-content: center;
@@ -401,7 +386,7 @@
       margin: 0 0 18px;
       font-size: 15px;
       font-weight: 600;
-      color: #dde2e8;
+      color: var(--text-main);
     }
 
     .complete-actions {
@@ -412,9 +397,9 @@
 
     .btn-amber {
       background: var(--amber);
-      color: #1a1d21;
+      color: #11161d;
       border: none;
-      border-radius: 4px;
+      border-radius: 5px;
       padding: 8px 14px;
       font-size: 11px;
       font-weight: 700;
@@ -430,8 +415,8 @@
     .btn-ghost {
       background: transparent;
       color: var(--text-muted);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
       padding: 8px 14px;
       font-size: 11px;
       font-weight: 600;
@@ -444,11 +429,10 @@
       color: var(--text-main);
     }
 
-    /* Fail Overlay */
     .fail-overlay {
       position: absolute;
       inset: 42px 0 0;
-      background: rgba(34, 38, 43, 0.93);
+      background: rgba(14, 20, 27, 0.93);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -487,7 +471,6 @@
         <button type="button" class="abort-hint" id="abortBtn">Esc to abort</button>
       </header>
 
-      <!-- Phase 1: Intro -->
       <section class="screen intro-screen active" id="introScreen">
         <div class="intro-ring" aria-hidden="true">
           <div class="intro-ring-inner"></div>
@@ -496,22 +479,15 @@
         <p class="intro-sub">Hit the notes in sync with the beat</p>
       </section>
 
-      <!-- Phase 2: Play -->
       <section class="screen play-screen" id="playScreen">
         <div class="hud-bar">
           <div>Score <strong id="scoreVal">0</strong></div>
           <div>Combo <strong id="comboVal">0</strong></div>
-          <div class="hud-right">
-            <div class="pip-group" aria-label="Missed notes">
-              <span>Missed</span>
-              <span class="pip" id="missPip0"></span>
-              <span class="pip" id="missPip1"></span>
-              <span class="pip" id="missPip2"></span>
-            </div>
-            <div class="pip-group" aria-label="Wrong key presses">
-              <span>Wrong</span>
-              <span class="pip" id="wrongPip0"></span>
-            </div>
+          <div class="pip-group" aria-label="Mistakes">
+            <span>Mistakes</span>
+            <span class="pip" id="mistakePip0"></span>
+            <span class="pip" id="mistakePip1"></span>
+            <span class="pip" id="mistakePip2"></span>
           </div>
         </div>
 
@@ -544,7 +520,6 @@
         </div>
       </section>
 
-      <!-- Phase 3: Complete -->
       <section class="screen complete-screen" id="completeScreen">
         <div class="check-circle" aria-hidden="true">&#10003;</div>
         <h2 class="complete-heading">Synchronization complete. Circuit stabilized.</h2>
@@ -554,7 +529,6 @@
         </div>
       </section>
 
-      <!-- Fail Overlay -->
       <div class="fail-overlay" id="failOverlay">
         <h2 class="fail-title" id="failTitle">Synchronization Failed</h2>
         <p class="fail-sub" id="failSub">Circuit desynchronized.</p>
@@ -569,8 +543,7 @@
   <script>
     const LANE_KEYS = ["a", "s", "d", "j", "k", "l"];
     const TARGET_NOTES = 45;
-    const MAX_MISSES = 3;
-    const MAX_WRONGS = 1;
+    const MAX_MISTAKES = 3;
     const INTRO_DURATION_MS = 2000;
     const READY_DURATION_MS = 1800;
     const NOTE_TRAVEL_MS = 1650;
@@ -589,13 +562,10 @@
 
     const scoreVal = document.getElementById("scoreVal");
     const comboVal = document.getElementById("comboVal");
-    const missPips = [
-      document.getElementById("missPip0"),
-      document.getElementById("missPip1"),
-      document.getElementById("missPip2")
-    ];
-    const wrongPips = [
-      document.getElementById("wrongPip0")
+    const mistakePips = [
+      document.getElementById("mistakePip0"),
+      document.getElementById("mistakePip1"),
+      document.getElementById("mistakePip2")
     ];
     const goalLabel = document.getElementById("goalLabel");
     const progressFill = document.getElementById("progressFill");
@@ -633,8 +603,7 @@
     let phase = "intro";
     let score = 0;
     let combo = 0;
-    let misses = 0;
-    let wrongs = 0;
+    let mistakes = 0;
     let resolvedNotes = 0;
     let spawnedCount = 0;
     let notes = [];
@@ -674,12 +643,8 @@
       scoreVal.textContent = String(score);
       comboVal.textContent = String(combo);
 
-      missPips.forEach((pip, idx) => {
-        pip.classList.toggle("spent", idx < misses);
-      });
-
-      wrongPips.forEach((pip, idx) => {
-        pip.classList.toggle("spent", idx < wrongs);
+      mistakePips.forEach((pip, idx) => {
+        pip.classList.toggle("spent", idx < mistakes);
       });
 
       const pct = Math.min(100, (resolvedNotes / TARGET_NOTES) * 100);
@@ -740,8 +705,7 @@
       failOverlay.classList.remove("visible");
       score = 0;
       combo = 0;
-      misses = 0;
-      wrongs = 0;
+      mistakes = 0;
       resolvedNotes = 0;
       spawnedCount = 0;
       lastLane = -1;
@@ -819,14 +783,14 @@
           notes.splice(i, 1);
 
           combo = 0;
-          misses++;
+          mistakes++;
           resolvedNotes++;
           showJudgment(n.lane, "MISS", "miss");
           playBeatTick(240, 0.03, 0.07);
           updateHud();
 
-          if (misses >= MAX_MISSES) {
-            triggerFail("Too Many Missed Notes", "You missed 3 notes and lost circuit sync.");
+          if (mistakes >= MAX_MISTAKES) {
+            triggerFail("Too Many Mistakes", "You reached 3 mistakes and lost circuit sync.");
             return;
           }
 
@@ -907,12 +871,13 @@
         }
       } else {
         combo = 0;
-        wrongs++;
+        mistakes++;
+        showJudgment(laneIndex, "WRONG", "miss");
         playBeatTick(175, 0.04, 0.09);
         updateHud();
 
-        if (wrongs >= MAX_WRONGS) {
-          triggerFail("Wrong Input", "Pressed a lane key with no note in sync.");
+        if (mistakes >= MAX_MISTAKES) {
+          triggerFail("Too Many Mistakes", "You reached 3 mistakes and lost circuit sync.");
         }
       }
     }
@@ -966,14 +931,14 @@
       }
     });
 
-    function abortModule() {
+    function goBackToIndex() {
       clearTimers();
       clearNotes();
-      if (window.history.length > 1) {
-        window.history.back();
-      } else {
-        window.location.href = "index.html";
-      }
+      window.location.href = "index.html";
+    }
+
+    function abortModule() {
+      goBackToIndex();
     }
 
     abortBtn.addEventListener("click", abortModule);
@@ -984,6 +949,150 @@
 
     updateHud();
     startIntro();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      get,
+      set,
+      onValue,
+      onDisconnect,
+      remove
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDsS_TaIUNB1kz2S8cFls3WhZThsIMzSe0",
+      authDomain: "bypass-terminal-v2.firebaseapp.com",
+      databaseURL: "https://bypass-terminal-v2-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "bypass-terminal-v2",
+      storageBucket: "bypass-terminal-v2.firebasestorage.app",
+      messagingSenderId: "129195972166",
+      appId: "1:129195972166:web:adcf9687eeb3f5fb2f5c47",
+      measurementId: "G-B38D6ER54M"
+    };
+
+    const ALLOWED_USERS = [
+      "jahb1",
+      "alb3rt",
+      "micha3l",
+      "ol3g",
+      "y0m",
+      "n8tan",
+      "rey2",
+      "mons1",
+      "z4ne"
+    ];
+
+    const SESSION_KEY = "bypass_terminal_active_user";
+    const DEVICE_ID_KEY = "bypass_terminal_device_id";
+    const NAV_FLAG_KEY = "bypass_terminal_navigating_module";
+    const STALE_SESSION_MS = 15000;
+    const HEARTBEAT_MS = 5000;
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = getDatabase(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const queryUser = (params.get("user") || "").trim().toLowerCase();
+    const storedUser = (sessionStorage.getItem(SESSION_KEY) || "").trim().toLowerCase();
+    const activeUser = queryUser || storedUser;
+    const deviceId = sessionStorage.getItem(DEVICE_ID_KEY) || "";
+    const cameFromMenu = sessionStorage.getItem(NAV_FLAG_KEY) === "1";
+
+    const navEntry = performance.getEntriesByType("navigation")[0];
+    const isReload = navEntry && navEntry.type === "reload";
+
+    let heartbeatTimer = null;
+    let unsub = null;
+    let isReturningToMenu = false;
+
+    function releaseSessionKeepalive(username) {
+      if (!username || !FIREBASE_CONFIG.databaseURL) return;
+      const baseUrl = FIREBASE_CONFIG.databaseURL.replace(/\/$/, "");
+      const url = `${baseUrl}/activeSessions/${encodeURIComponent(username)}.json`;
+      try {
+        fetch(url, { method: "DELETE", keepalive: true }).catch(() => {});
+      } catch (_) {}
+    }
+
+    async function kickBackToIndex() {
+      if (isReturningToMenu) return;
+      isReturningToMenu = true;
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      if (unsub) unsub();
+      if (activeUser) {
+        releaseSessionKeepalive(activeUser);
+        try {
+          const sRef = ref(db, `activeSessions/${activeUser}`);
+          await onDisconnect(sRef).cancel();
+          await remove(sRef);
+        } catch (_) {}
+      }
+      sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(NAV_FLAG_KEY);
+      window.location.replace("index.html");
+    }
+
+    if (isReload || !activeUser || !deviceId || !ALLOWED_USERS.includes(activeUser)) {
+      kickBackToIndex();
+    } else {
+      sessionStorage.removeItem(NAV_FLAG_KEY);
+      sessionStorage.setItem(SESSION_KEY, activeUser);
+
+      const sRef = ref(db, `activeSessions/${activeUser}`);
+
+      (async () => {
+        try {
+          const snap = await get(sRef);
+          const current = snap.val();
+          const validSession =
+            current &&
+            current.deviceId === deviceId &&
+            typeof current.lastSeen === "number" &&
+            Math.abs(Date.now() - current.lastSeen) <= STALE_SESSION_MS;
+
+          if (!cameFromMenu && !validSession) {
+            kickBackToIndex();
+            return;
+          }
+
+          await set(sRef, {
+            deviceId,
+            lastSeen: Date.now()
+          });
+          onDisconnect(sRef).remove();
+
+          heartbeatTimer = setInterval(() => {
+            if (!isReturningToMenu) {
+              set(sRef, {
+                deviceId,
+                lastSeen: Date.now()
+              }).catch(() => {});
+            }
+          }, HEARTBEAT_MS);
+
+          unsub = onValue(sRef, (liveSnap) => {
+            const val = liveSnap.val();
+            if (!val || val.deviceId !== deviceId) {
+              kickBackToIndex();
+            }
+          });
+        } catch (_) {
+          kickBackToIndex();
+        }
+      })();
+
+      window.addEventListener("pagehide", () => {
+        if (!isReturningToMenu && activeUser) {
+          releaseSessionKeepalive(activeUser);
+          onDisconnect(sRef).cancel().catch(() => {});
+          remove(sRef).catch(() => {});
+        }
+      });
+    }
   </script>
 </body>
 </html>
