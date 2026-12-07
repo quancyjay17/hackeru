@@ -131,7 +131,7 @@
 
     .online-panel {
       display: none;
-      width: 176px;
+      width: 210px;
       background: linear-gradient(180deg, rgba(19, 27, 36, 0.97), rgba(12, 18, 25, 0.99));
       border: 1px solid rgba(245, 166, 0, 0.3);
       border-radius: 10px;
@@ -200,15 +200,26 @@
     .online-user-item {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
       padding: 6px 9px;
       border-radius: 6px;
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.04em;
       color: var(--text-main);
+    }
+
+    .online-user-game {
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .online-user-item.empty {
@@ -925,7 +936,13 @@
     const app = initializeApp(FIREBASE_CONFIG);
     const db = getDatabase(app);
 
-    const deviceId = sessionStorage.getItem(DEVICE_ID_KEY) || crypto.randomUUID();
+    // Store deviceId in localStorage so tabs on the same PC share the same device identity,
+    // while another PC/browser gets a distinct deviceId and is blocked when active.
+    const deviceId =
+      localStorage.getItem(DEVICE_ID_KEY) ||
+      sessionStorage.getItem(DEVICE_ID_KEY) ||
+      crypto.randomUUID();
+    localStorage.setItem(DEVICE_ID_KEY, deviceId);
     sessionStorage.setItem(DEVICE_ID_KEY, deviceId);
 
     const terminalShell = document.getElementById("terminalShell");
@@ -961,16 +978,32 @@
       return `${clean.slice(0, 2)}***`;
     }
 
+    function formatGameStatus(sess) {
+      if (!sess || typeof sess.currentGame !== "string" || !sess.currentGame.trim()) {
+        return "Menu";
+      }
+      return sess.currentGame.trim();
+    }
+
     function renderOnlineUsers() {
       const now = Date.now();
-      const activeMasked = Object.entries(latestSessions || {})
-        .filter(([, sess]) => {
-          if (!sess || typeof sess.lastSeen !== "number") return false;
-          return Math.abs(now - sess.lastSeen) <= STALE_SESSION_MS;
-        })
-        .map(([uname]) => maskUsername(uname));
+      const seenUsers = new Set();
+      const activeEntries = [];
 
-      const count = activeMasked.length;
+      Object.entries(latestSessions || {}).forEach(([uname, sess]) => {
+        const cleanUser = (uname || "").trim().toLowerCase();
+        if (!cleanUser || seenUsers.has(cleanUser)) return;
+        if (!sess || typeof sess.lastSeen !== "number") return;
+        if (Math.abs(now - sess.lastSeen) > STALE_SESSION_MS) return;
+
+        seenUsers.add(cleanUser);
+        activeEntries.push({
+          masked: maskUsername(cleanUser),
+          game: formatGameStatus(sess)
+        });
+      });
+
+      const count = activeEntries.length;
       onlineCountBadge.textContent = String(count);
       onlinePanelCount.textContent = String(count);
 
@@ -983,10 +1016,19 @@
         return;
       }
 
-      activeMasked.forEach((masked) => {
+      activeEntries.forEach(({ masked, game }) => {
         const li = document.createElement("li");
         li.className = "online-user-item";
-        li.textContent = masked;
+
+        const userSpan = document.createElement("span");
+        userSpan.textContent = masked;
+
+        const gameSpan = document.createElement("span");
+        gameSpan.className = "online-user-game";
+        gameSpan.textContent = game;
+
+        li.appendChild(userSpan);
+        li.appendChild(gameSpan);
         onlineUserList.appendChild(li);
       });
     }
@@ -1093,25 +1135,39 @@
 
     async function claimUsername(entered) {
       const sRef = ref(db, `activeSessions/${entered}`);
+      let rejectedByActiveOther = false;
 
       const txResult = await runTransaction(sRef, (current) => {
+        // Ignore the initial optimistic null pass if a live session is actually present
+        if (!current) {
+          return {
+            deviceId,
+            lastSeen: Date.now(),
+            currentGame: "Menu"
+          };
+        }
+
         const isExpired =
-          !current ||
           typeof current.lastSeen !== "number" ||
           Math.abs(Date.now() - current.lastSeen) > STALE_SESSION_MS;
-        const isSameDevice = current && current.deviceId === deviceId;
+        const isSameDevice = current.deviceId === deviceId;
 
         if (isExpired || isSameDevice) {
           return {
             deviceId,
-            lastSeen: Date.now()
+            lastSeen: Date.now(),
+            currentGame:
+              !isExpired && isSameDevice && typeof current.currentGame === "string"
+                ? current.currentGame
+                : "Menu"
           };
         }
 
+        rejectedByActiveOther = true;
         return;
       });
 
-      if (!txResult.committed) {
+      if (!txResult.committed || rejectedByActiveOther) {
         return false;
       }
 
@@ -1125,7 +1181,8 @@
         if (currentClaimedUser === entered && currentSessionRef) {
           set(currentSessionRef, {
             deviceId,
-            lastSeen: Date.now()
+            lastSeen: Date.now(),
+            currentGame: "Menu"
           }).catch(() => {});
         }
       }, HEARTBEAT_MS);
