@@ -1069,6 +1069,7 @@
       onDisconnect,
       remove
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { notification } from "./jscript/presence-toast.js";
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDsS_TaIUNB1kz2S8cFls3WhZThsIMzSe0",
@@ -1101,6 +1102,8 @@
 
     const app = initializeApp(FIREBASE_CONFIG);
     const db = getDatabase(app);
+
+    notification(db, { staleMs: STALE_SESSION_MS });
 
     const params = new URLSearchParams(window.location.search);
     const queryUser = (params.get("user") || "").trim().toLowerCase();

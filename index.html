@@ -902,6 +902,7 @@
       remove,
       set
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { notification } from "./jscript/presence-toast.js";
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDsS_TaIUNB1kz2S8cFls3WhZThsIMzSe0",
@@ -936,8 +937,8 @@
     const app = initializeApp(FIREBASE_CONFIG);
     const db = getDatabase(app);
 
-    // Store deviceId in localStorage so tabs on the same PC share the same device identity,
-    // while another PC/browser gets a distinct deviceId and is blocked when active.
+    notification(db, { staleMs: STALE_SESSION_MS });
+
     const deviceId =
       localStorage.getItem(DEVICE_ID_KEY) ||
       sessionStorage.getItem(DEVICE_ID_KEY) ||
@@ -1138,7 +1139,6 @@
       let rejectedByActiveOther = false;
 
       const txResult = await runTransaction(sRef, (current) => {
-        // Ignore the initial optimistic null pass if a live session is actually present
         if (!current) {
           return {
             deviceId,
