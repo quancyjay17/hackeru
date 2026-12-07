@@ -41,8 +41,19 @@
       padding: 20px;
     }
 
+    /* Outer stage holding the terminal + right-side online widget */
+    .terminal-stage {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 14px;
+      width: min(1320px, 98vw);
+    }
+
     .terminal-shell {
-      width: min(1140px, 98vw);
+      flex: 1;
+      min-width: 0;
+      max-width: 1120px;
       height: min(820px, 94vh);
       background: linear-gradient(180deg, rgba(16, 23, 31, 0.97), rgba(11, 16, 22, 0.99));
       border: 1px solid var(--border-shell);
@@ -59,6 +70,151 @@
       filter: blur(5px);
       pointer-events: none;
       user-select: none;
+    }
+
+    /* Right-Side Collapsible Online Widget */
+    .online-dock {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-top: 6px;
+      transition: opacity 0.2s ease;
+    }
+
+    .online-dock.locked {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .online-collapsed-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(19, 27, 36, 0.96), rgba(13, 19, 26, 0.98));
+      border: 1px solid rgba(245, 166, 0, 0.32);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+      white-space: nowrap;
+    }
+
+    .online-collapsed-btn:hover {
+      border-color: var(--accent-bright);
+      background: #18222e;
+      transform: translateY(-1px);
+    }
+
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(245, 166, 0, 0.8);
+      flex-shrink: 0;
+    }
+
+    .online-collapsed-btn strong {
+      color: var(--accent-bright);
+    }
+
+    .online-dock.expanded .online-collapsed-btn {
+      display: none;
+    }
+
+    .online-panel {
+      display: none;
+      width: 176px;
+      background: linear-gradient(180deg, rgba(19, 27, 36, 0.97), rgba(12, 18, 25, 0.99));
+      border: 1px solid rgba(245, 166, 0, 0.3);
+      border-radius: 10px;
+      padding: 14px 14px 16px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+    }
+
+    .online-dock.expanded .online-panel {
+      display: block;
+    }
+
+    .online-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .online-panel-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .online-close-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .online-close-btn:hover {
+      color: var(--text-main);
+      border-color: rgba(245, 166, 0, 0.45);
+      background: rgba(245, 166, 0, 0.12);
+    }
+
+    .online-user-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .online-user-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+    }
+
+    .online-user-item.empty {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 12px;
     }
 
     /* Top Header */
@@ -99,7 +255,7 @@
     .header-right {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
@@ -430,8 +586,9 @@
     }
 
     .auth-error {
-      min-height: 18px;
+      min-height: 22px;
       font-size: 12px;
+      line-height: 1.45;
       color: var(--danger);
       margin-bottom: 12px;
     }
@@ -455,6 +612,11 @@
       background: var(--accent-bright);
     }
 
+    .auth-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     /* Bottom Footer */
     .bottom-bar {
       display: flex;
@@ -471,7 +633,19 @@
       transition: filter 0.2s ease;
     }
 
-    @media (max-width: 920px) {
+    @media (max-width: 960px) {
+      .terminal-stage {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .online-dock {
+        order: -1;
+        align-items: flex-end;
+        padding-top: 0;
+      }
+      .online-panel {
+        width: 100%;
+      }
       .game-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -488,203 +662,247 @@
   </style>
 </head>
 <body>
-  <div class="terminal-shell locked" id="terminalShell">
-    <header class="top-bar">
-      <div class="brand">
-        <span class="brand-squares" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </span>
-        <span>BYPASS TERMINAL</span>
-      </div>
-
-      <div class="header-right">
-        <div class="active-operator" id="activeOperatorBox">
-          <span>ACTIVE USER:</span>
-          <strong id="activeOperatorName">NONE</strong>
-        </div>
-        <button type="button" class="switch-user-btn" id="switchUserBtn">Switch User</button>
-        <div class="system-status">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span>SYSTEM READY</span>
-        </div>
-      </div>
-    </header>
-
-    <div class="scroll-area" id="scrollArea">
-      <div class="hero-block">
-        <h1 class="page-title">Select Security Protocol</h1>
-        <p class="page-sub">Choose a bypass module to initiate</p>
-      </div>
-
-      <div class="modules-wrapper">
-        <div class="game-grid" id="moduleGrid">
-          <!-- Module 01 -->
-          <a href="packet-recall.html" class="game-card" data-active="true">
-            <div>
-              <div class="card-top">
-                <div class="card-icon">&#9670;</div>
-                <span class="card-badge">Module 01</span>
-              </div>
-              <h2 class="card-title">Packet Recall</h2>
-              <p class="card-desc">Memorize incoming symbol packets and input target indices in reverse order.</p>
-            </div>
-            <div class="card-action">Launch Protocol &rarr;</div>
-          </a>
-
-          <!-- Module 02 -->
-          <a href="latin-square.html" class="game-card" data-active="true">
-            <div>
-              <div class="card-top">
-                <div class="card-icon">&#9638;</div>
-                <span class="card-badge">Module 02</span>
-              </div>
-              <h2 class="card-title">Latin Square</h2>
-              <p class="card-desc">Complete the 5&times;5 signal matrix with each digit appearing once per row and column.</p>
-            </div>
-            <div class="card-action">Launch Protocol &rarr;</div>
-          </a>
-
-          <!-- Module 03 -->
-          <a href="nonogram-matrix.html" class="game-card" data-active="true">
-            <div>
-              <div class="card-top">
-                <div class="card-icon">&#9635;</div>
-                <span class="card-badge">Module 03</span>
-              </div>
-              <h2 class="card-title">Nonogram Matrix</h2>
-              <p class="card-desc">Fill cells using row and column clues to assemble the access pattern.</p>
-            </div>
-            <div class="card-action">Launch Protocol &rarr;</div>
-          </a>
-
-          <!-- Module 04 -->
-          <a href="target-lock.html" class="game-card" data-active="true">
-            <div>
-              <div class="card-top">
-                <div class="card-icon">&#9678;</div>
-                <span class="card-badge">Module 04</span>
-              </div>
-              <h2 class="card-title">Target Lock</h2>
-              <p class="card-desc">Acquire 10&ndash;15 reticle targets before they vanish or time expires.</p>
-            </div>
-            <div class="card-action">Launch Protocol &rarr;</div>
-          </a>
-
-         <!-- Module 05 -->
-          <a href="thermal-grid.html" class="game-card" data-active="true">
-            <div>
-              <div class="card-top">
-                <div class="card-icon">&#128293;</div>
-                <span class="card-badge">Module 05</span>
-              </div>
-              <h2 class="card-title">Thermal Grid</h2>
-              <p class="card-desc">Hit A, S, D, J, K, L notes in sync across Progress, Unlimited, and Custom modes.</p>
-            </div>
-            <div class="card-action">Launch Protocol &rarr;</div>
-          </a>
-
-          <!-- Modules 06–10 -->
-          <div class="game-card" data-active="false" aria-disabled="true">
-            <div>
-              <div class="card-top">
-                <div class="card-icon">?</div>
-                <span class="card-badge locked">Module 06</span>
-              </div>
-              <h2 class="card-title">Unknown</h2>
-              <p class="card-desc">Unassigned security protocol slot awaiting deployment.</p>
-            </div>
-            <div class="card-action locked">Unassigned</div>
-          </div>
-
-          <div class="game-card" data-active="false" aria-disabled="true">
-            <div>
-              <div class="card-top">
-                <div class="card-icon">?</div>
-                <span class="card-badge locked">Module 07</span>
-              </div>
-              <h2 class="card-title">Unknown</h2>
-              <p class="card-desc">Unassigned security protocol slot awaiting deployment.</p>
-            </div>
-            <div class="card-action locked">Unassigned</div>
-          </div>
-
-          <div class="game-card" data-active="false" aria-disabled="true">
-            <div>
-              <div class="card-top">
-                <div class="card-icon">?</div>
-                <span class="card-badge locked">Module 08</span>
-              </div>
-              <h2 class="card-title">Unknown</h2>
-              <p class="card-desc">Unassigned security protocol slot awaiting deployment.</p>
-            </div>
-            <div class="card-action locked">Unassigned</div>
-          </div>
-
-          <div class="game-card" data-active="false" aria-disabled="true">
-            <div>
-              <div class="card-top">
-                <div class="card-icon">?</div>
-                <span class="card-badge locked">Module 09</span>
-              </div>
-              <h2 class="card-title">Unknown</h2>
-              <p class="card-desc">Unassigned security protocol slot awaiting deployment.</p>
-            </div>
-            <div class="card-action locked">Unassigned</div>
-          </div>
-
-          <div class="game-card" data-active="false" aria-disabled="true">
-            <div>
-              <div class="card-top">
-                <div class="card-icon">?</div>
-                <span class="card-badge locked">Module 10</span>
-              </div>
-              <h2 class="card-title">Unknown</h2>
-              <p class="card-desc">Unassigned security protocol slot awaiting deployment.</p>
-            </div>
-            <div class="card-action locked">Unassigned</div>
-          </div>
+  <div class="terminal-stage">
+    <div class="terminal-shell locked" id="terminalShell">
+      <header class="top-bar">
+        <div class="brand">
+          <span class="brand-squares" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span>BYPASS TERMINAL</span>
         </div>
 
-        <!-- Centered Scroll-Down Thinggy -->
-        <button
-          type="button"
-          class="mid-scroll-cue"
-          id="midScrollCue"
-          aria-label="Scroll down to view Modules 05 to 10"
-        >
-          <span>Scroll Down</span>
-          <span class="scroll-arrow" aria-hidden="true">&#8595;</span>
-        </button>
+        <div class="header-right">
+          <div class="active-operator" id="activeOperatorBox">
+            <span>ACTIVE USER:</span>
+            <strong id="activeOperatorName">NONE</strong>
+          </div>
+          <button type="button" class="switch-user-btn" id="switchUserBtn">Switch User</button>
+          <div class="system-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>SYSTEM READY</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="scroll-area" id="scrollArea">
+        <div class="hero-block">
+          <h1 class="page-title">Select Security Protocol</h1>
+          <p class="page-sub">Choose a bypass module to initiate</p>
+        </div>
+
+        <div class="modules-wrapper">
+          <div class="game-grid" id="moduleGrid">
+            <!-- Module 01 -->
+            <a href="packet-recall.html" class="game-card" data-active="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">&#9670;</div>
+                  <span class="card-badge">Module 01</span>
+                </div>
+                <h2 class="card-title">Packet Recall</h2>
+                <p class="card-desc">Memorize incoming symbol packets and input target indices in reverse order.</p>
+              </div>
+              <div class="card-action">Launch Protocol &rarr;</div>
+            </a>
+
+            <!-- Module 02 -->
+            <a href="latin-square.html" class="game-card" data-active="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">&#9638;</div>
+                  <span class="card-badge">Module 02</span>
+                </div>
+                <h2 class="card-title">Latin Square</h2>
+                <p class="card-desc">Complete the 5&times;5 signal matrix with each digit appearing once per row and column.</p>
+              </div>
+              <div class="card-action">Launch Protocol &rarr;</div>
+            </a>
+
+            <!-- Module 03 -->
+            <a href="nonogram-matrix.html" class="game-card" data-active="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">&#9635;</div>
+                  <span class="card-badge">Module 03</span>
+                </div>
+                <h2 class="card-title">Nonogram Matrix</h2>
+                <p class="card-desc">Fill cells using row and column clues to assemble the access pattern.</p>
+              </div>
+              <div class="card-action">Launch Protocol &rarr;</div>
+            </a>
+
+            <!-- Module 04 -->
+            <a href="target-lock.html" class="game-card" data-active="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">&#9678;</div>
+                  <span class="card-badge">Module 04</span>
+                </div>
+                <h2 class="card-title">Target Lock</h2>
+                <p class="card-desc">Acquire 10&ndash;15 reticle targets before they vanish or time expires.</p>
+              </div>
+              <div class="card-action">Launch Protocol &rarr;</div>
+            </a>
+
+            <!-- Module 05 -->
+            <a href="thermal-grid.html" class="game-card" data-active="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">&#128293;</div>
+                  <span class="card-badge">Module 05</span>
+                </div>
+                <h2 class="card-title">Thermal Grid</h2>
+                <p class="card-desc">Hit A, S, D, J, K, L notes in sync across Progress, Unlimited, and Custom modes.</p>
+              </div>
+              <div class="card-action">Launch Protocol &rarr;</div>
+            </a>
+
+            <!-- Modules 06–10 -->
+            <div class="game-card" data-active="false" aria-disabled="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">?</div>
+                  <span class="card-badge locked">Module 06</span>
+                </div>
+                <h2 class="card-title">Unknown</h2>
+                <p class="card-desc">Unassigned security protocol slot awaiting deployment.</p>
+              </div>
+              <div class="card-action locked">Unassigned</div>
+            </div>
+
+            <div class="game-card" data-active="false" aria-disabled="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">?</div>
+                  <span class="card-badge locked">Module 07</span>
+                </div>
+                <h2 class="card-title">Unknown</h2>
+                <p class="card-desc">Unassigned security protocol slot awaiting deployment.</p>
+              </div>
+              <div class="card-action locked">Unassigned</div>
+            </div>
+
+            <div class="game-card" data-active="false" aria-disabled="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">?</div>
+                  <span class="card-badge locked">Module 08</span>
+                </div>
+                <h2 class="card-title">Unknown</h2>
+                <p class="card-desc">Unassigned security protocol slot awaiting deployment.</p>
+              </div>
+              <div class="card-action locked">Unassigned</div>
+            </div>
+
+            <div class="game-card" data-active="false" aria-disabled="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">?</div>
+                  <span class="card-badge locked">Module 09</span>
+                </div>
+                <h2 class="card-title">Unknown</h2>
+                <p class="card-desc">Unassigned security protocol slot awaiting deployment.</p>
+              </div>
+              <div class="card-action locked">Unassigned</div>
+            </div>
+
+            <div class="game-card" data-active="false" aria-disabled="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">?</div>
+                  <span class="card-badge locked">Module 10</span>
+                </div>
+                <h2 class="card-title">Unknown</h2>
+                <p class="card-desc">Unassigned security protocol slot awaiting deployment.</p>
+              </div>
+              <div class="card-action locked">Unassigned</div>
+            </div>
+          </div>
+
+          <!-- Centered Scroll-Down Thinggy -->
+          <button
+            type="button"
+            class="mid-scroll-cue"
+            id="midScrollCue"
+            aria-label="Scroll down to view Modules 05 to 10"
+          >
+            <span>Scroll Down</span>
+            <span class="scroll-arrow" aria-hidden="true">&#8595;</span>
+          </button>
+        </div>
       </div>
+
+      <!-- Username Access Prompt -->
+      <div class="auth-modal open" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+        <form class="auth-card" id="authForm">
+          <div class="auth-badge">Access Verification</div>
+          <h2 class="auth-title" id="authTitle">Enter Authorized Username</h2>
+          <p class="auth-sub">Your username will be displayed as the active terminal user.</p>
+          <input
+            type="text"
+            class="auth-input"
+            id="usernameInput"
+            placeholder="Enter username..."
+            autocomplete="off"
+            required
+          />
+          <div class="auth-error" id="authError"></div>
+          <button type="submit" class="auth-btn" id="authSubmitBtn">Authenticate</button>
+        </form>
+      </div>
+
+      <footer class="bottom-bar">
+        <span>5 / 10 MODULES ACTIVE</span>
+        <span id="footerUserStatus">SELECT A MODULE TO BEGIN</span>
+      </footer>
     </div>
 
-    <!-- Username Access Prompt -->
-    <div class="auth-modal open" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-      <form class="auth-card" id="authForm">
-        <div class="auth-badge">Access Verification</div>
-        <h2 class="auth-title" id="authTitle">Enter Authorized Username</h2>
-        <p class="auth-sub">Your username will be displayed as the active terminal user.</p>
-        <input
-          type="text"
-          class="auth-input"
-          id="usernameInput"
-          placeholder="Enter username..."
-          autocomplete="off"
-          required
-        />
-        <div class="auth-error" id="authError"></div>
-        <button type="submit" class="auth-btn">Authenticate</button>
-      </form>
-    </div>
+    <!-- Side Online Dock -->
+    <aside class="online-dock locked" id="onlineDock" aria-label="Online users">
+      <button type="button" class="online-collapsed-btn" id="onlineExpandBtn" aria-expanded="false">
+        <span class="online-dot" aria-hidden="true"></span>
+        <span>ONLINE: <strong id="onlineCountBadge">0</strong></span>
+      </button>
 
-    <footer class="bottom-bar">
-      <span>4 / 10 MODULES ACTIVE</span>
-      <span id="footerUserStatus">SELECT A MODULE TO BEGIN</span>
-    </footer>
+      <div class="online-panel" id="onlinePanel">
+        <div class="online-panel-header">
+          <span class="online-panel-title">
+            <span class="online-dot" aria-hidden="true"></span>
+            <span>ONLINE (<span id="onlinePanelCount">0</span>)</span>
+          </span>
+          <button type="button" class="online-close-btn" id="onlineCloseBtn" aria-label="Collapse online users">&times;</button>
+        </div>
+        <ul class="online-user-list" id="onlineUserList">
+          <li class="online-user-item empty">none</li>
+        </ul>
+      </div>
+    </aside>
   </div>
 
-  <script>
-    // Add or remove allowed usernames here (case-insensitive)
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      runTransaction,
+      onValue,
+      onDisconnect,
+      remove,
+      set
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDsS_TaIUNB1kz2S8cFls3WhZThsIMzSe0",
+      authDomain: "bypass-terminal-v2.firebaseapp.com",
+      databaseURL: "https://bypass-terminal-v2-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "bypass-terminal-v2",
+      storageBucket: "bypass-terminal-v2.firebasestorage.app",
+      messagingSenderId: "129195972166",
+      appId: "1:129195972166:web:adcf9687eeb3f5fb2f5c47",
+      measurementId: "G-B38D6ER54M"
+    };
+
     const ALLOWED_USERS = [
       "jahb1",
       "alb3rt",
@@ -697,13 +915,31 @@
       "z4ne"
     ];
 
+    const SHARED_MSG = "someone is using this account, yan kasi share share kapa ng account";
     const SESSION_KEY = "bypass_terminal_active_user";
+    const DEVICE_ID_KEY = "bypass_terminal_device_id";
+    const STALE_SESSION_MS = 120000;
+    const HEARTBEAT_MS = 10000;
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = getDatabase(app);
+
+    const deviceId = sessionStorage.getItem(DEVICE_ID_KEY) || crypto.randomUUID();
+    sessionStorage.setItem(DEVICE_ID_KEY, deviceId);
 
     const terminalShell = document.getElementById("terminalShell");
+    const onlineDock = document.getElementById("onlineDock");
+    const onlineExpandBtn = document.getElementById("onlineExpandBtn");
+    const onlineCloseBtn = document.getElementById("onlineCloseBtn");
+    const onlineCountBadge = document.getElementById("onlineCountBadge");
+    const onlinePanelCount = document.getElementById("onlinePanelCount");
+    const onlineUserList = document.getElementById("onlineUserList");
+
     const authModal = document.getElementById("authModal");
     const authForm = document.getElementById("authForm");
     const usernameInput = document.getElementById("usernameInput");
     const authError = document.getElementById("authError");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
     const activeOperatorName = document.getElementById("activeOperatorName");
     const switchUserBtn = document.getElementById("switchUserBtn");
     const footerUserStatus = document.getElementById("footerUserStatus");
@@ -711,25 +947,164 @@
     const scrollArea = document.getElementById("scrollArea");
     const midScrollCue = document.getElementById("midScrollCue");
 
+    let latestSessions = {};
+    let currentClaimedUser = null;
+    let currentSessionRef = null;
+    let unsubscribeWatcher = null;
+    let heartbeatTimer = null;
+
+    function maskUsername(username) {
+      const clean = username.trim().toLowerCase();
+      if (!clean) return "";
+      return `${clean.slice(0, 2)}***`;
+    }
+
+    function renderOnlineUsers() {
+      const now = Date.now();
+      const activeMasked = Object.entries(latestSessions || {})
+        .filter(([, sess]) => {
+          if (!sess || typeof sess.lastSeen !== "number") return false;
+          return Math.abs(now - sess.lastSeen) <= STALE_SESSION_MS;
+        })
+        .map(([uname]) => maskUsername(uname));
+
+      const count = activeMasked.length;
+      onlineCountBadge.textContent = String(count);
+      onlinePanelCount.textContent = String(count);
+
+      onlineUserList.innerHTML = "";
+      if (count === 0) {
+        const li = document.createElement("li");
+        li.className = "online-user-item empty";
+        li.textContent = "none";
+        onlineUserList.appendChild(li);
+        return;
+      }
+
+      activeMasked.forEach((masked) => {
+        const li = document.createElement("li");
+        li.className = "online-user-item";
+        li.textContent = masked;
+        onlineUserList.appendChild(li);
+      });
+    }
+
+    onlineExpandBtn.addEventListener("click", () => {
+      onlineDock.classList.add("expanded");
+      onlineExpandBtn.setAttribute("aria-expanded", "true");
+    });
+
+    onlineCloseBtn.addEventListener("click", () => {
+      onlineDock.classList.remove("expanded");
+      onlineExpandBtn.setAttribute("aria-expanded", "false");
+    });
+
+    onValue(ref(db, "activeSessions"), (snap) => {
+      latestSessions = snap.val() || {};
+      renderOnlineUsers();
+    });
+
+    setInterval(renderOnlineUsers, 5000);
+
+    function stopWatcherAndHeartbeat() {
+      if (unsubscribeWatcher) {
+        unsubscribeWatcher();
+        unsubscribeWatcher = null;
+      }
+      if (heartbeatTimer) {
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+      }
+    }
+
+    async function releaseCurrentSession() {
+      stopWatcherAndHeartbeat();
+      if (currentSessionRef) {
+        try {
+          await onDisconnect(currentSessionRef).cancel();
+          await remove(currentSessionRef);
+        } catch (_) {}
+        currentSessionRef = null;
+      }
+      currentClaimedUser = null;
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+
     function applyUser(username) {
       sessionStorage.setItem(SESSION_KEY, username);
       activeOperatorName.textContent = username.toUpperCase();
       footerUserStatus.textContent = `CURRENTLY IN USE BY: ${username.toUpperCase()}`;
       terminalShell.classList.remove("locked");
+      onlineDock.classList.remove("locked");
       authModal.classList.remove("open");
       authError.textContent = "";
       updateScrollCue();
     }
 
-    function openAuthModal(prefill = "") {
+    function openAuthModal(prefill = "", errorMessage = "") {
       terminalShell.classList.add("locked");
+      onlineDock.classList.add("locked");
       authModal.classList.add("open");
       usernameInput.value = prefill;
-      authError.textContent = "";
+      authError.textContent = errorMessage;
       setTimeout(() => usernameInput.focus(), 40);
     }
 
-    authForm.addEventListener("submit", (e) => {
+    async function claimUsername(entered) {
+      const sRef = ref(db, `activeSessions/${entered}`);
+
+      const txResult = await runTransaction(sRef, (current) => {
+        const isExpired =
+          !current ||
+          typeof current.lastSeen !== "number" ||
+          Math.abs(Date.now() - current.lastSeen) > STALE_SESSION_MS;
+        const isSameDevice = current && current.deviceId === deviceId;
+
+        if (isExpired || isSameDevice) {
+          return {
+            deviceId,
+            lastSeen: Date.now()
+          };
+        }
+
+        return;
+      });
+
+      if (!txResult.committed) {
+        return false;
+      }
+
+      stopWatcherAndHeartbeat();
+      currentClaimedUser = entered;
+      currentSessionRef = sRef;
+
+      onDisconnect(sRef).remove();
+
+      heartbeatTimer = setInterval(() => {
+        if (currentClaimedUser === entered && currentSessionRef) {
+          set(currentSessionRef, {
+            deviceId,
+            lastSeen: Date.now()
+          }).catch(() => {});
+        }
+      }, HEARTBEAT_MS);
+
+      unsubscribeWatcher = onValue(sRef, (snap) => {
+        const val = snap.val();
+        if (val && val.deviceId && val.deviceId !== deviceId) {
+          stopWatcherAndHeartbeat();
+          currentClaimedUser = null;
+          sessionStorage.removeItem(SESSION_KEY);
+          activeOperatorName.textContent = "NONE";
+          footerUserStatus.textContent = "SESSION TERMINATED — ACCOUNT IN USE ELSEWHERE";
+          openAuthModal("", SHARED_MSG);
+        }
+      });
+
+      return true;
+    }
+
+    authForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const entered = usernameInput.value.trim().toLowerCase();
       const normalizedAllowed = ALLOWED_USERS.map((u) => u.trim().toLowerCase());
@@ -744,10 +1119,33 @@
         return;
       }
 
-      applyUser(entered);
+      authSubmitBtn.disabled = true;
+      authError.textContent = "Verifying active session...";
+
+      try {
+        if (currentClaimedUser && currentClaimedUser !== entered) {
+          await releaseCurrentSession();
+        }
+
+        const claimed = await claimUsername(entered);
+        if (!claimed) {
+          authError.textContent = SHARED_MSG;
+          return;
+        }
+
+        applyUser(entered);
+      } catch (err) {
+        console.error(err);
+        authError.textContent = "Database error — make sure Realtime Database is created & rules are published.";
+      } finally {
+        authSubmitBtn.disabled = false;
+      }
     });
 
-    switchUserBtn.addEventListener("click", () => {
+    switchUserBtn.addEventListener("click", async () => {
+      await releaseCurrentSession();
+      activeOperatorName.textContent = "NONE";
+      footerUserStatus.textContent = "SELECT A MODULE TO BEGIN";
       openAuthModal("");
     });
 
@@ -766,12 +1164,23 @@
     scrollArea.addEventListener("scroll", updateScrollCue, { passive: true });
     window.addEventListener("resize", updateScrollCue);
 
-    const savedUser = sessionStorage.getItem(SESSION_KEY);
-    if (savedUser && ALLOWED_USERS.map((u) => u.toLowerCase()).includes(savedUser.toLowerCase())) {
-      applyUser(savedUser);
-    } else {
+    (async () => {
+      const savedUser = sessionStorage.getItem(SESSION_KEY);
+      if (savedUser && ALLOWED_USERS.map((u) => u.toLowerCase()).includes(savedUser.toLowerCase())) {
+        const normSaved = savedUser.toLowerCase();
+        try {
+          const ok = await claimUsername(normSaved);
+          if (ok) {
+            applyUser(normSaved);
+            return;
+          }
+          sessionStorage.removeItem(SESSION_KEY);
+          openAuthModal("", SHARED_MSG);
+          return;
+        } catch (_) {}
+      }
       openAuthModal("");
-    }
+    })();
   </script>
 </body>
 </html>
