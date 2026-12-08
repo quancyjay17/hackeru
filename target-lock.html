@@ -16,7 +16,12 @@
         <span>TARGET LOCK</span>
       </div>
       <div class="top-actions">
-        <a href="index.html" class="home-btn" id="homeBtn" title="Return to Minigame Menu">&#8962; Home</a>
+        <a href="index.html" class="home-btn" id="homeBtn" title="Return to Minigame Menu">
+          <svg class="home-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path d="M8 2.2L2.2 7v6.8h4v-4h3.6v4h4V7L8 2.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          </svg>
+          <span>HOME</span>
+        </a>
         <button class="abort-btn" id="abortBtn" type="button">Esc to abort</button>
       </div>
     </header>
@@ -38,14 +43,6 @@
       <section class="screen active" id="introScreen">
         <div class="reticle-badge" aria-hidden="true"></div>
         <h1 class="intro-title">Tracking system online. Acquire targets..</h1>
-        <p class="intro-sub">Click the targets before they vanish</p>
-        <button class="primary-btn" id="startBtn" type="button">Initiate Lock</button>
-      </section>
-
-      <!-- Booting Delay -->
-      <section class="screen" id="bootScreen">
-        <div class="reticle-badge" aria-hidden="true"></div>
-        <h2 class="intro-title">Tracking system online. Acquire targets..</h2>
         <p class="intro-sub">Click the targets before they vanish</p>
       </section>
 
@@ -72,10 +69,11 @@
   </div>
 
   <script src="./jscript/games-js/target-lock.js"></script>
-  
+
   <script type="module">
-  import { startGamePresence } from "./jscript/game-presence.js";
-  startGamePresence("Target Lock");
-</script>
+    import { startGamePresence } from "./jscript/game-presence.js";
+    startGamePresence("Target Lock");
+  </script>
 </body>
+
 </html>

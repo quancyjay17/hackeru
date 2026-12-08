@@ -31,6 +31,7 @@ const wrongPips = [
 const goalLabel = document.getElementById("goalLabel");
 const progressFill = document.getElementById("progressFill");
 
+const homeBtn = document.getElementById("homeBtn");
 const abortBtn = document.getElementById("abortBtn");
 const retryBtn = document.getElementById("retryBtn");
 const backMenuBtn = document.getElementById("backMenuBtn");
@@ -423,10 +424,31 @@ function releaseLaneInput(laneIndex) {
   setKeyVisual(laneIndex, false);
 }
 
+function retryModule() {
+  startIntro();
+}
+
+function handleRetryAction() {
+  if (phase !== "complete" && phase !== "failed") return;
+  startIntro();
+}
+
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     e.preventDefault();
-    abortModule();
+    if (!e.repeat) {
+      retryModule();
+    }
+    return;
+  }
+
+  if (e.code === "Space" || e.key === " ") {
+    if (phase === "complete" || phase === "failed") {
+      e.preventDefault();
+      if (!e.repeat) {
+        handleRetryAction();
+      }
+    }
     return;
   }
 
@@ -463,15 +485,12 @@ function goBackToIndex() {
   window.location.href = "index.html";
 }
 
-function abortModule() {
-  goBackToIndex();
-}
-
-abortBtn.addEventListener("click", abortModule);
-retryBtn.addEventListener("click", startIntro);
-backMenuBtn.addEventListener("click", abortModule);
-failRetryBtn.addEventListener("click", startIntro);
-failMenuBtn.addEventListener("click", abortModule);
+homeBtn.addEventListener("click", goBackToIndex);
+abortBtn.addEventListener("click", retryModule);
+retryBtn.addEventListener("click", handleRetryAction);
+backMenuBtn.addEventListener("click", goBackToIndex);
+failRetryBtn.addEventListener("click", handleRetryAction);
+failMenuBtn.addEventListener("click", goBackToIndex);
 
 updateHud();
 startIntro();

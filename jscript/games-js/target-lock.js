@@ -8,9 +8,10 @@ const HIT_HOLD_DURATION = 0.28;
 const HIT_SOLID_RADIUS = 44;
 const MIN_RADIUS = 6;
 const MAX_RADIUS = 50;
+const INTRO_DURATION_MS = 4000;
 
 const state = {
-    mode: "intro", // intro | boot | play | end
+    mode: "intro", // intro | play | end
     goalTargets: 12,
     acquired: 0,
     misses: 0,
@@ -19,7 +20,7 @@ const state = {
     lastPos: null,
     rafId: null,
     lastFrameTime: null,
-    bootTimerId: null
+    introTimerId: null
 };
 
 const el = {
@@ -27,7 +28,6 @@ const el = {
     targetCounter: document.getElementById("targetCounter"),
     missDots: document.getElementById("missDots"),
     introScreen: document.getElementById("introScreen"),
-    bootScreen: document.getElementById("bootScreen"),
     playScreen: document.getElementById("playScreen"),
     endScreen: document.getElementById("endScreen"),
     arena: document.getElementById("arena"),
@@ -36,11 +36,66 @@ const el = {
     endSub: document.getElementById("endSub"),
     timerFill: document.getElementById("timerFill"),
     timerText: document.getElementById("timerText"),
-    startBtn: document.getElementById("startBtn"),
     retryBtn: document.getElementById("retryBtn"),
     abortBtn: document.getElementById("abortBtn"),
     homeBtn: document.getElementById("homeBtn")
 };
+
+// MP3 background/state audio tracks
+const bgmTracks = {
+    intro: new Audio("./audio/intro_bgm.mp3"),
+    complete: new Audio("./audio/complete_bgm.mp3"),
+    error: new Audio("./audio/error_bgm.mp3")
+};
+
+Object.values(bgmTracks).forEach((track) => {
+    track.preload = "auto";
+    track.volume = 0.65;
+});
+
+const correctSfxTemplate = new Audio("./audio/correct_bgm.mp3");
+correctSfxTemplate.preload = "auto";
+correctSfxTemplate.volume = 0.8;
+
+const activeCorrectClips = new Set();
+
+function stopAllBgm() {
+    Object.values(bgmTracks).forEach((track) => {
+        track.pause();
+        track.currentTime = 0;
+    });
+}
+
+function playBgm(name) {
+    stopAllBgm();
+    const target = bgmTracks[name];
+    if (!target) return;
+    target.currentTime = 0;
+    target.play().catch(() => { });
+}
+
+function playCorrectCue() {
+    try {
+        const clip = correctSfxTemplate.cloneNode();
+        clip.volume = 0.8;
+        clip.playbackRate = 1.0 + Math.min(state.acquired * 0.01, 0.12);
+        activeCorrectClips.add(clip);
+        clip.addEventListener("ended", () => {
+            activeCorrectClips.delete(clip);
+        }, { once: true });
+        clip.play().catch(() => {
+            activeCorrectClips.delete(clip);
+        });
+    } catch (_) { }
+}
+
+// Unlock intro BGM and pre-warm audio on first interaction
+el.introScreen.addEventListener("click", () => {
+    correctSfxTemplate.load();
+    if (state.mode === "intro" && bgmTracks.intro.paused) {
+        bgmTracks.intro.play().catch(() => { });
+    }
+});
 
 let audioCtx = null;
 function playTone(freq, duration = 0.07, type = "triangle", gainVal = 0.045) {
@@ -65,19 +120,18 @@ function clearTimers() {
         cancelAnimationFrame(state.rafId);
         state.rafId = null;
     }
-    if (state.bootTimerId) {
-        clearTimeout(state.bootTimerId);
-        state.bootTimerId = null;
+    if (state.introTimerId) {
+        clearTimeout(state.introTimerId);
+        state.introTimerId = null;
     }
     state.lastFrameTime = null;
 }
 
 function showScreen(name) {
-    [el.introScreen, el.bootScreen, el.playScreen, el.endScreen].forEach(s =>
+    [el.introScreen, el.playScreen, el.endScreen].forEach(s =>
         s.classList.remove("active")
     );
     if (name === "intro") el.introScreen.classList.add("active");
-    if (name === "boot") el.bootScreen.classList.add("active");
     if (name === "play") el.playScreen.classList.add("active");
     if (name === "end") el.endScreen.classList.add("active");
 }
@@ -202,7 +256,7 @@ function handleTargetHit() {
 
     state.acquired += 1;
     renderHud();
-    playTone(620 + state.acquired * 18, 0.06, "triangle", 0.05);
+    playCorrectCue();
 }
 
 function registerMiss(reasonText) {
@@ -260,9 +314,30 @@ function startLoop() {
     state.rafId = requestAnimationFrame(tick);
 }
 
+function startIntro() {
+    clearTimers();
+    removeActiveTarget();
+    state.mode = "intro";
+    state.acquired = 0;
+    state.misses = 0;
+    state.timeLeft = TOTAL_TIME;
+    renderHud();
+    renderTimer();
+    el.subHeader.classList.add("hidden");
+    showScreen("intro");
+    playBgm("intro");
+
+    state.introTimerId = setTimeout(() => {
+        if (state.mode === "intro") {
+            startNewGame();
+        }
+    }, INTRO_DURATION_MS);
+}
+
 function startNewGame() {
     clearTimers();
     removeActiveTarget();
+    stopAllBgm();
 
     state.goalTargets =
         MIN_TARGETS + Math.floor(Math.random() * (MAX_TARGETS - MIN_TARGETS + 1));
@@ -270,26 +345,21 @@ function startNewGame() {
     state.misses = 0;
     state.timeLeft = TOTAL_TIME;
     state.lastPos = null;
-    state.mode = "boot";
+    state.mode = "play";
 
     renderHud();
     renderTimer();
-    el.subHeader.classList.add("hidden");
-    showScreen("boot");
-
-    state.bootTimerId = setTimeout(() => {
-        state.mode = "play";
-        el.subHeader.classList.remove("hidden");
-        showScreen("play");
-        spawnTarget();
-        startLoop();
-    }, 950);
+    el.subHeader.classList.remove("hidden");
+    showScreen("play");
+    spawnTarget();
+    startLoop();
 }
 
 function finishGame(won, title, subtitle) {
     clearTimers();
     removeActiveTarget();
     state.mode = "end";
+    playBgm(won ? "complete" : "error");
     el.statusCircle.classList.toggle("fail", !won);
     el.statusCircle.innerHTML = won ? "&#10003;" : "&#10005;";
     el.endTitle.textContent = title;
@@ -298,22 +368,14 @@ function finishGame(won, title, subtitle) {
 }
 
 function abortToIntro() {
-    clearTimers();
-    removeActiveTarget();
-    state.mode = "intro";
-    state.acquired = 0;
-    state.misses = 0;
-    state.timeLeft = TOTAL_TIME;
-    renderTimer();
-    el.subHeader.classList.add("hidden");
-    showScreen("intro");
+    startIntro();
 }
 
-el.startBtn.addEventListener("click", startNewGame);
-el.retryBtn.addEventListener("click", startNewGame);
+el.retryBtn.addEventListener("click", startIntro);
 el.abortBtn.addEventListener("click", abortToIntro);
 el.homeBtn.addEventListener("click", () => {
     clearTimers();
+    stopAllBgm();
     sessionStorage.setItem("bypass_terminal_navigating_module", "1");
 });
 
@@ -325,8 +387,13 @@ window.addEventListener("keydown", (e) => {
 
     if ((state.mode === "intro" || state.mode === "end") && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
-        startNewGame();
+        if (state.mode === "intro") {
+            startNewGame();
+        } else {
+            startIntro();
+        }
     }
 });
 
 renderTimer();
+startIntro();

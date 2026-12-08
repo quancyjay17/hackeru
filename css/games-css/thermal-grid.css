@@ -87,6 +87,41 @@ body.cr-body {
   background: var(--accent);
 }
 
+.cr-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cr-home-btn {
+  background: #141c24;
+  border: 1px solid rgba(245, 166, 0, 0.45);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.cr-home-btn:hover {
+  color: var(--accent-bright);
+  border-color: var(--accent-bright);
+  background: rgba(245, 166, 0, 0.12);
+}
+
+.cr-home-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
 .cr-abort-btn {
   background: transparent;
   border: none;

@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Packet Recall</title>
   <link rel="stylesheet" href="./css/games-css/packet-recall.css" />
+  <link rel="stylesheet" href="./css/games-css/home-btn.css" />
 </head>
 
 <body>
@@ -18,7 +19,12 @@
         <span>PACKET RECALL</span>
       </div>
       <div class="top-actions">
-        <a href="index.html" class="home-btn" id="homeBtn" title="Return to Minigame Menu">&#8962; Home</a>
+        <a href="index.html" class="home-btn" id="homeBtn" title="Return to Minigame Menu">
+          <svg class="home-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path d="M8 2.2L2.2 7v6.8h4v-4h3.6v4h4V7L8 2.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          </svg>
+          <span>HOME</span>
+        </a>
         <button class="abort-btn" id="abortBtn" type="button">Esc to abort</button>
       </div>
     </header>
@@ -37,7 +43,7 @@
     </div>
 
     <main class="stage">
-      <!-- Intro -->
+      <!-- Intro / Door Selection -->
       <section class="screen active" id="introScreen">
         <div class="lock-badge" aria-hidden="true">
           <div class="lock-blocks"><span></span><span></span><span></span></div>
@@ -50,6 +56,17 @@
           <button class="diff-btn" data-diff="store" type="button">Store Door Rob (3 Takes)</button>
         </div>
         <button class="primary-btn" id="startBtn" type="button">Begin Scan</button>
+      </section>
+
+      <!-- Door-Specific Scan Intro -->
+      <section class="screen" id="scanIntroScreen">
+        <div class="lock-badge" aria-hidden="true">
+          <div class="lock-blocks"><span></span><span></span><span></span></div>
+          <div class="lock-arrow">&larr;</div>
+        </div>
+        <div class="scan-kicker" id="scanIntroKicker">TARGET SCAN INITIALIZED</div>
+        <h2 class="intro-title" id="scanIntroTitle">House Door Rob (2 Takes)</h2>
+        <p class="intro-sub scan-desc" id="scanIntroDesc"></p>
       </section>
 
       <!-- Watch Phase -->
@@ -104,10 +121,11 @@
   </div>
 
   <script src="./jscript/games-js/packet-recall.js"></script>
- 
+
   <script type="module">
-  import { startGamePresence } from "./jscript/game-presence.js";
-  startGamePresence("Packet Recall");
-</script>
+    import { startGamePresence } from "./jscript/game-presence.js";
+    startGamePresence("Packet Recall");
+  </script>
 </body>
+
 </html>
