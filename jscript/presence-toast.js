@@ -2,7 +2,14 @@ import { ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebas
 
 const TOAST_STYLE_ID = "presenceToastStyles";
 const TOAST_STACK_ID = "presenceToastStack";
-const seenOnlineUsers = new Set();
+
+const lastActiveAt = new Map();     // username -> timestamp ms when last seen active
+const lastToastAt = new Map();      // username -> timestamp ms when toast was shown
+const currentlyOnline = new Set();  // users currently considered online
+
+const OFFLINE_GRACE_MS = 8000;
+const TOAST_COOLDOWN_MS = 60000;
+
 let hasInitialSnapshot = false;
 let isWatching = false;
 
@@ -112,24 +119,37 @@ function processSessions(sessionsObj, staleMs) {
     if (!clean || !sess || typeof sess.lastSeen !== "number") return;
     if (Math.abs(now - sess.lastSeen) <= staleMs) {
       activeNow.add(clean);
+      lastActiveAt.set(clean, now);
     }
   });
 
   if (!hasInitialSnapshot) {
-    activeNow.forEach((u) => seenOnlineUsers.add(u));
+    activeNow.forEach((u) => {
+      currentlyOnline.add(u);
+      lastToastAt.set(u, now);
+    });
     hasInitialSnapshot = true;
     return;
   }
 
-  Array.from(seenOnlineUsers).forEach((u) => {
+  // Only mark a user offline after they've been absent past the grace window
+  Array.from(currentlyOnline).forEach((u) => {
     if (!activeNow.has(u)) {
-      seenOnlineUsers.delete(u);
+      const seenAt = lastActiveAt.get(u) || 0;
+      if (now - seenAt > OFFLINE_GRACE_MS) {
+        currentlyOnline.delete(u);
+      }
     }
   });
 
+  // Notify only when a user newly enters online status and isn't inside the toast cooldown
   activeNow.forEach((u) => {
-    if (!seenOnlineUsers.has(u)) {
-      seenOnlineUsers.add(u);
+    const prevToast = lastToastAt.get(u) || 0;
+    const isNewSession = !currentlyOnline.has(u);
+    currentlyOnline.add(u);
+
+    if (isNewSession && now - prevToast > TOAST_COOLDOWN_MS) {
+      lastToastAt.set(u, now);
       showPopup(maskUsername(u));
     }
   });

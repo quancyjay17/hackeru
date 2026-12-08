@@ -3,1100 +3,230 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CIRCUIT RHYTHM — Module 05</title>
-  <style>
-    :root {
-      --bg-backdrop: #0e141b;
-      --bg-panel: #151e28;
-      --bg-lane: rgba(255, 255, 255, 0.03);
-      --bg-key: rgba(255, 255, 255, 0.05);
-      --border-subtle: rgba(255, 255, 255, 0.1);
-      --amber: #f5a600;
-      --amber-bright: #ffb81c;
-      --text-main: #eef2f6;
-      --text-muted: #7d8a99;
-      --text-dim: #525d69;
-      --miss-color: #e5484d;
-    }
-
-    * {
-      box-sizing: border-box;
-      user-select: none;
-    }
-
-    html, body {
-      margin: 0;
-      width: 100%;
-      height: 100%;
-      background: radial-gradient(circle at 25% 20%, #1b2634 0%, var(--bg-backdrop) 70%);
-      color: var(--text-main);
-      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-      overflow: hidden;
-    }
-
-    .stage-wrap {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .game-frame {
-      width: min(520px, 94vw);
-      height: min(565px, 92vh);
-      background: linear-gradient(180deg, rgba(21, 30, 40, 0.94), rgba(14, 20, 27, 0.97));
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .top-header {
-      height: 42px;
-      padding: 0 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
-      font-size: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .title-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--amber);
-      font-size: 12px;
-    }
-
-    .target-icon {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      border: 2px solid var(--amber);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .target-icon::after {
-      content: "";
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--amber);
-    }
-
-    .abort-hint {
-      color: var(--text-dim);
-      font-size: 11px;
-      cursor: pointer;
-      background: transparent;
-      border: none;
-      padding: 4px;
-      transition: color 0.15s ease;
-    }
-
-    .abort-hint:hover {
-      color: var(--text-main);
-    }
-
-    .screen {
-      flex: 1;
-      display: none;
-      flex-direction: column;
-      position: relative;
-      min-height: 0;
-    }
-
-    .screen.active {
-      display: flex;
-    }
-
-    .intro-screen {
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      cursor: pointer;
-    }
-
-    .intro-ring {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      border: 3px solid var(--amber);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 20px;
-    }
-
-    .intro-ring-inner {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      border: 3px solid var(--amber);
-    }
-
-    .intro-heading {
-      margin: 0 0 7px;
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .intro-sub {
-      margin: 0;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .play-screen {
-      padding: 2px 20px 14px;
-      justify-content: space-between;
-    }
-
-    .hud-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--text-muted);
-      padding: 6px 0;
-      flex-shrink: 0;
-    }
-
-    .hud-bar strong {
-      color: var(--text-main);
-      font-weight: 700;
-    }
-
-    .pip-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .pip {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--amber);
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .pip.spent {
-      background: rgba(255, 255, 255, 0.14);
-      transform: scale(0.85);
-    }
-
-    .highway-area {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      position: relative;
-    }
-
-    .lanes-board {
-      flex: 1;
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      background: var(--bg-lane);
-      border: 1px solid var(--border-subtle);
-      border-radius: 6px;
-      position: relative;
-      overflow: hidden;
-      min-height: 0;
-    }
-
-    .lane-col {
-      position: relative;
-      border-right: 1px solid rgba(255, 255, 255, 0.05);
-      height: 100%;
-    }
-
-    .lane-col:last-child {
-      border-right: none;
-    }
-
-    .lane-col.pressed::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(245, 166, 0, 0.01) 0%, rgba(245, 166, 0, 0.12) 100%);
-      pointer-events: none;
-    }
-
-    .hit-line {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 34px;
-      height: 3px;
-      background: var(--amber);
-      z-index: 6;
-      pointer-events: none;
-    }
-
-    .note-block {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 34px;
-      height: 14px;
-      border-radius: 3px;
-      background: var(--amber);
-      z-index: 4;
-      pointer-events: none;
-    }
-
-    .judgment-label {
-      position: absolute;
-      bottom: 42px;
-      transform: translateX(-50%);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      z-index: 8;
-      pointer-events: none;
-      white-space: nowrap;
-      animation: judgmentPop 0.4s ease-out forwards;
-    }
-
-    .judgment-label.perfect {
-      color: var(--amber-bright);
-    }
-
-    .judgment-label.great {
-      color: var(--amber);
-    }
-
-    .judgment-label.okay {
-      color: var(--text-main);
-    }
-
-    .judgment-label.miss {
-      color: var(--miss-color);
-    }
-
-    @keyframes judgmentPop {
-      0% {
-        opacity: 1;
-        transform: translate(-50%, 3px);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(-50%, -12px);
-      }
-    }
-
-    .keys-row {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-      padding-top: 8px;
-      flex-shrink: 0;
-    }
-
-    .key-cap {
-      height: 34px;
-      background: var(--bg-key);
-      border: 1px solid var(--border-subtle);
-      border-radius: 5px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-main);
-      cursor: pointer;
-      transition: transform 0.05s ease, background 0.07s ease, color 0.07s ease;
-    }
-
-    .key-cap.active {
-      background: var(--amber);
-      color: #11161d;
-      transform: translateY(1px);
-    }
-
-    .footer-progress {
-      padding-top: 9px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 2px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--amber);
-      transition: width 0.14s ease-out;
-    }
-
-    .goal-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      min-height: 16px;
-    }
-
-    .complete-screen {
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-    }
-
-    .check-circle {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 2.5px solid var(--amber);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 16px;
-      color: var(--amber);
-      font-size: 22px;
-      font-weight: 700;
-    }
-
-    .complete-heading {
-      margin: 0 0 18px;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .complete-actions {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-    }
-
-    .btn-amber {
-      background: var(--amber);
-      color: #11161d;
-      border: none;
-      border-radius: 5px;
-      padding: 8px 14px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .btn-amber:hover {
-      background: var(--amber-bright);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-muted);
-      border: 1px solid var(--border-subtle);
-      border-radius: 5px;
-      padding: 8px 14px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .btn-ghost:hover {
-      color: var(--text-main);
-    }
-
-    .fail-overlay {
-      position: absolute;
-      inset: 42px 0 0;
-      background: rgba(14, 20, 27, 0.93);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      z-index: 20;
-      padding: 20px;
-    }
-
-    .fail-overlay.visible {
-      display: flex;
-    }
-
-    .fail-title {
-      margin: 0 0 6px;
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--miss-color);
-    }
-
-    .fail-sub {
-      margin: 0 0 16px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-  </style>
+  <title>Bypass Terminal — Select Security Protocol</title>
+  <link rel="stylesheet" href="./css/terminal.css" />
 </head>
 <body>
-  <div class="stage-wrap">
-    <div class="game-frame" id="gameFrame">
-      <header class="top-header">
-        <div class="title-group">
-          <span class="target-icon" aria-hidden="true"></span>
-          <span>CIRCUIT RHYTHM</span>
+  <div class="terminal-stage">
+    <div class="terminal-shell" id="terminalShell">
+      <header class="top-bar">
+        <div class="brand">
+          <span class="brand-squares" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span>BYPASS TERMINAL</span>
         </div>
-        <button type="button" class="abort-hint" id="abortBtn">Esc to abort</button>
+
+        <div class="header-right">
+          <div class="active-operator" id="activeOperatorBox">
+            <span>ACTIVE USER:</span>
+            <strong id="activeOperatorName">NONE</strong>
+          </div>
+          <button type="button" class="logout-btn" id="logoutBtn">Logout</button>
+          <div class="system-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>SYSTEM READY</span>
+          </div>
+        </div>
       </header>
 
-      <section class="screen intro-screen active" id="introScreen">
-        <div class="intro-ring" aria-hidden="true">
-          <div class="intro-ring-inner"></div>
+      <div class="scroll-area" id="scrollArea">
+        <div class="hero-block">
+          <h1 class="page-title">Select Security Protocol</h1>
+          <p class="page-sub">Choose a bypass module to initiate</p>
         </div>
-        <h1 class="intro-heading">Circuit unstable. Synchronization required..</h1>
-        <p class="intro-sub">Hit the notes in sync with the beat</p>
-      </section>
 
-      <section class="screen play-screen" id="playScreen">
-        <div class="hud-bar">
-          <div>Score <strong id="scoreVal">0</strong></div>
-          <div>Combo <strong id="comboVal">0</strong></div>
-          <div class="pip-group" aria-label="Mistakes">
-            <span>Mistakes</span>
-            <span class="pip" id="mistakePip0"></span>
-            <span class="pip" id="mistakePip1"></span>
-            <span class="pip" id="mistakePip2"></span>
+        <div class="modules-wrapper">
+          <div class="game-grid" id="moduleGrid">
+            <!-- Module 01 -->
+            <a href="packet-recall.html" class="game-card" data-active="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">&#9670;</div>
+                  <span class="card-badge">Module 01</span>
+                </div>
+                <h2 class="card-title">Packet Recall</h2>
+                <p class="card-desc">Memorize incoming symbol packets and input target indices in reverse order.</p>
+              </div>
+              <div class="card-action">Launch Protocol &rarr;</div>
+            </a>
+
+            <!-- Module 02 -->
+            <a href="latin-square.html" class="game-card" data-active="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">&#9638;</div>
+                  <span class="card-badge">Module 02</span>
+                </div>
+                <h2 class="card-title">Latin Square</h2>
+                <p class="card-desc">Complete the 5&times;5 signal matrix with each digit appearing once per row and column.</p>
+              </div>
+              <div class="card-action">Launch Protocol &rarr;</div>
+            </a>
+
+            <!-- Module 03 -->
+            <a href="nonogram-matrix.html" class="game-card" data-active="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">&#9635;</div>
+                  <span class="card-badge">Module 03</span>
+                </div>
+                <h2 class="card-title">Nonogram Matrix</h2>
+                <p class="card-desc">Fill cells using row and column clues to assemble the access pattern.</p>
+              </div>
+              <div class="card-action">Launch Protocol &rarr;</div>
+            </a>
+
+            <!-- Module 04 -->
+            <a href="target-lock.html" class="game-card" data-active="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">&#9678;</div>
+                  <span class="card-badge">Module 04</span>
+                </div>
+                <h2 class="card-title">Target Lock</h2>
+                <p class="card-desc">Acquire 10&ndash;15 reticle targets before they vanish or time expires.</p>
+              </div>
+              <div class="card-action">Launch Protocol &rarr;</div>
+            </a>
+
+            <!-- Module 05 -->
+            <a href="thermal-grid.html" class="game-card" data-active="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">&#128293;</div>
+                  <span class="card-badge">Module 05</span>
+                </div>
+                <h2 class="card-title">Thermal Grid</h2>
+                <p class="card-desc">Hit A, S, D, J, K, L notes in sync across Progress, Unlimited, and Custom modes.</p>
+              </div>
+              <div class="card-action">Launch Protocol &rarr;</div>
+            </a>
+
+            <!-- Modules 06–10 -->
+            <div class="game-card" data-active="false" aria-disabled="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">?</div>
+                  <span class="card-badge locked">Module 06</span>
+                </div>
+                <h2 class="card-title">Unknown</h2>
+                <p class="card-desc">Unassigned security protocol slot awaiting deployment.</p>
+              </div>
+              <div class="card-action locked">Unassigned</div>
+            </div>
+
+            <div class="game-card" data-active="false" aria-disabled="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">?</div>
+                  <span class="card-badge locked">Module 07</span>
+                </div>
+                <h2 class="card-title">Unknown</h2>
+                <p class="card-desc">Unassigned security protocol slot awaiting deployment.</p>
+              </div>
+              <div class="card-action locked">Unassigned</div>
+            </div>
+
+            <div class="game-card" data-active="false" aria-disabled="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">?</div>
+                  <span class="card-badge locked">Module 08</span>
+                </div>
+                <h2 class="card-title">Unknown</h2>
+                <p class="card-desc">Unassigned security protocol slot awaiting deployment.</p>
+              </div>
+              <div class="card-action locked">Unassigned</div>
+            </div>
+
+            <div class="game-card" data-active="false" aria-disabled="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">?</div>
+                  <span class="card-badge locked">Module 09</span>
+                </div>
+                <h2 class="card-title">Unknown</h2>
+                <p class="card-desc">Unassigned security protocol slot awaiting deployment.</p>
+              </div>
+              <div class="card-action locked">Unassigned</div>
+            </div>
+
+            <div class="game-card" data-active="false" aria-disabled="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">?</div>
+                  <span class="card-badge locked">Module 10</span>
+                </div>
+                <h2 class="card-title">Unknown</h2>
+                <p class="card-desc">Unassigned security protocol slot awaiting deployment.</p>
+              </div>
+              <div class="card-action locked">Unassigned</div>
+            </div>
           </div>
-        </div>
 
-        <div class="highway-area">
-          <div class="lanes-board" id="lanesBoard">
-            <div class="lane-col" data-lane="0"></div>
-            <div class="lane-col" data-lane="1"></div>
-            <div class="lane-col" data-lane="2"></div>
-            <div class="lane-col" data-lane="3"></div>
-            <div class="lane-col" data-lane="4"></div>
-            <div class="lane-col" data-lane="5"></div>
-            <div class="hit-line" id="hitLine"></div>
-          </div>
-
-          <div class="keys-row" id="keysRow">
-            <button type="button" class="key-cap" data-key="a">A</button>
-            <button type="button" class="key-cap" data-key="s">S</button>
-            <button type="button" class="key-cap" data-key="d">D</button>
-            <button type="button" class="key-cap" data-key="j">J</button>
-            <button type="button" class="key-cap" data-key="k">K</button>
-            <button type="button" class="key-cap" data-key="l">L</button>
-          </div>
-        </div>
-
-        <div class="footer-progress">
-          <div class="progress-track">
-            <div class="progress-fill" id="progressFill"></div>
-          </div>
-          <div class="goal-label" id="goalLabel">Get ready...</div>
-        </div>
-      </section>
-
-      <section class="screen complete-screen" id="completeScreen">
-        <div class="check-circle" aria-hidden="true">&#10003;</div>
-        <h2 class="complete-heading">Synchronization complete. Circuit stabilized.</h2>
-        <div class="complete-actions">
-          <button type="button" class="btn-amber" id="retryBtn">Run Again</button>
-          <button type="button" class="btn-ghost" id="backMenuBtn">Back to Terminal</button>
-        </div>
-      </section>
-
-      <div class="fail-overlay" id="failOverlay">
-        <h2 class="fail-title" id="failTitle">Synchronization Failed</h2>
-        <p class="fail-sub" id="failSub">Circuit desynchronized.</p>
-        <div class="complete-actions">
-          <button type="button" class="btn-amber" id="failRetryBtn">Retry</button>
-          <button type="button" class="btn-ghost" id="failMenuBtn">Back to Terminal</button>
+          <!-- Centered Scroll-Down Thinggy -->
+          <button
+            type="button"
+            class="mid-scroll-cue"
+            id="midScrollCue"
+            aria-label="Scroll down to view Modules 05 to 10"
+          >
+            <span>Scroll Down</span>
+            <span class="scroll-arrow" aria-hidden="true">&#8595;</span>
+          </button>
         </div>
       </div>
+
+      <!-- Username Access Prompt -->
+      <div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+        <form class="auth-card" id="authForm">
+          <div class="auth-badge">Access Verification</div>
+          <h2 class="auth-title" id="authTitle">Enter Authorized Username</h2>
+          <p class="auth-sub">Your username will be displayed as the active terminal user.</p>
+          <input
+            type="text"
+            class="auth-input"
+            id="usernameInput"
+            placeholder="Enter username..."
+            autocomplete="off"
+            required
+          />
+          <div class="auth-error" id="authError"></div>
+          <button type="submit" class="auth-btn" id="authSubmitBtn">Authenticate</button>
+        </form>
+      </div>
+
+      <footer class="bottom-bar">
+        <span>5 / 10 MODULES ACTIVE</span>
+        <span id="footerUserStatus">SELECT A MODULE TO BEGIN</span>
+      </footer>
     </div>
+
+    <!-- Side Online Dock -->
+    <aside class="online-dock" id="onlineDock" aria-label="Online users">
+      <button type="button" class="online-collapsed-btn" id="onlineExpandBtn" aria-expanded="false">
+        <span class="online-dot" aria-hidden="true"></span>
+        <span>ONLINE: <strong id="onlineCountBadge">0</strong></span>
+      </button>
+
+      <div class="online-panel" id="onlinePanel">
+        <div class="online-panel-header">
+          <span class="online-panel-title">
+            <span class="online-dot" aria-hidden="true"></span>
+            <span>ONLINE (<span id="onlinePanelCount">0</span>)</span>
+          </span>
+          <button type="button" class="online-close-btn" id="onlineCloseBtn" aria-label="Collapse online users">&times;</button>
+        </div>
+        <ul class="online-user-list" id="onlineUserList">
+          <li class="online-user-item empty">none</li>
+        </ul>
+      </div>
+    </aside>
   </div>
-
-  <script>
-    const LANE_KEYS = ["a", "s", "d", "j", "k", "l"];
-    const TARGET_NOTES = 45;
-    const MAX_MISTAKES = 3;
-    const INTRO_DURATION_MS = 2000;
-    const READY_DURATION_MS = 1800;
-    const NOTE_TRAVEL_MS = 1650;
-
-    const introScreen = document.getElementById("introScreen");
-    const playScreen = document.getElementById("playScreen");
-    const completeScreen = document.getElementById("completeScreen");
-    const failOverlay = document.getElementById("failOverlay");
-    const failTitle = document.getElementById("failTitle");
-    const failSub = document.getElementById("failSub");
-
-    const lanesBoard = document.getElementById("lanesBoard");
-    const hitLine = document.getElementById("hitLine");
-    const laneCols = Array.from(document.querySelectorAll(".lane-col"));
-    const keyCaps = Array.from(document.querySelectorAll(".key-cap"));
-
-    const scoreVal = document.getElementById("scoreVal");
-    const comboVal = document.getElementById("comboVal");
-    const mistakePips = [
-      document.getElementById("mistakePip0"),
-      document.getElementById("mistakePip1"),
-      document.getElementById("mistakePip2")
-    ];
-    const goalLabel = document.getElementById("goalLabel");
-    const progressFill = document.getElementById("progressFill");
-
-    const abortBtn = document.getElementById("abortBtn");
-    const retryBtn = document.getElementById("retryBtn");
-    const backMenuBtn = document.getElementById("backMenuBtn");
-    const failRetryBtn = document.getElementById("failRetryBtn");
-    const failMenuBtn = document.getElementById("failMenuBtn");
-
-    let audioCtx = null;
-    function playBeatTick(freq = 520, gainVal = 0.03, duration = 0.045) {
-      try {
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return;
-          audioCtx = new Ctx();
-        }
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume();
-        }
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (_) {}
-    }
-
-    let phase = "intro";
-    let score = 0;
-    let combo = 0;
-    let mistakes = 0;
-    let resolvedNotes = 0;
-    let spawnedCount = 0;
-    let notes = [];
-    let rafId = null;
-    let introTimer = null;
-    let readyTimer = null;
-    let nextSpawnTime = 0;
-    let lastLane = -1;
-
-    function clearTimers() {
-      if (introTimer) {
-        clearTimeout(introTimer);
-        introTimer = null;
-      }
-      if (readyTimer) {
-        clearTimeout(readyTimer);
-        readyTimer = null;
-      }
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-    }
-
-    function clearNotes() {
-      notes.forEach((n) => n.el.remove());
-      notes = [];
-    }
-
-    function setActiveScreen(target) {
-      introScreen.classList.toggle("active", target === "intro");
-      playScreen.classList.toggle("active", target === "play");
-      completeScreen.classList.toggle("active", target === "complete");
-    }
-
-    function updateHud() {
-      scoreVal.textContent = String(score);
-      comboVal.textContent = String(combo);
-
-      mistakePips.forEach((pip, idx) => {
-        pip.classList.toggle("spent", idx < mistakes);
-      });
-
-      const pct = Math.min(100, (resolvedNotes / TARGET_NOTES) * 100);
-      progressFill.style.width = `${pct}%`;
-
-      if (phase === "ready") {
-        goalLabel.textContent = "Get ready...";
-      } else {
-        goalLabel.textContent = `Hit ${TARGET_NOTES} notes`;
-      }
-    }
-
-    function showJudgment(laneIndex, text, cssClass) {
-      const col = laneCols[laneIndex];
-      if (!col) return;
-      const label = document.createElement("div");
-      label.className = `judgment-label ${cssClass}`;
-      label.style.left = "50%";
-      label.textContent = text;
-      col.appendChild(label);
-      setTimeout(() => label.remove(), 420);
-    }
-
-    function triggerFail(reasonTitle, reasonSub) {
-      if (phase === "failed" || phase === "complete") return;
-      phase = "failed";
-      clearTimers();
-      playBeatTick(190, 0.045, 0.13);
-      failTitle.textContent = reasonTitle;
-      failSub.textContent = reasonSub;
-      failOverlay.classList.add("visible");
-    }
-
-    function triggerComplete() {
-      if (phase === "complete" || phase === "failed") return;
-      phase = "complete";
-      clearTimers();
-      clearNotes();
-      playBeatTick(780, 0.04, 0.11);
-      setActiveScreen("complete");
-    }
-
-    function startIntro() {
-      clearTimers();
-      clearNotes();
-      failOverlay.classList.remove("visible");
-      phase = "intro";
-      setActiveScreen("intro");
-
-      introTimer = setTimeout(() => {
-        startReadyPhase();
-      }, INTRO_DURATION_MS);
-    }
-
-    function startReadyPhase() {
-      clearTimers();
-      clearNotes();
-      failOverlay.classList.remove("visible");
-      score = 0;
-      combo = 0;
-      mistakes = 0;
-      resolvedNotes = 0;
-      spawnedCount = 0;
-      lastLane = -1;
-      phase = "ready";
-      setActiveScreen("play");
-      updateHud();
-
-      readyTimer = setTimeout(() => {
-        phase = "playing";
-        updateHud();
-        nextSpawnTime = performance.now();
-        rafId = requestAnimationFrame(loop);
-      }, READY_DURATION_MS);
-    }
-
-    function spawnNote(now) {
-      if (spawnedCount >= TARGET_NOTES) return;
-
-      let lane = Math.floor(Math.random() * LANE_KEYS.length);
-      if (lane === lastLane && Math.random() < 0.72) {
-        lane = (lane + 1 + Math.floor(Math.random() * 5)) % LANE_KEYS.length;
-      }
-      lastLane = lane;
-
-      const el = document.createElement("div");
-      el.className = "note-block";
-      laneCols[lane].appendChild(el);
-
-      const note = {
-        id: spawnedCount + 1,
-        lane,
-        spawnTime: now,
-        hitTime: now + NOTE_TRAVEL_MS,
-        el,
-        resolved: false
-      };
-
-      notes.push(note);
-      spawnedCount++;
-
-      const stepMs = 340 + Math.floor(Math.random() * 120);
-      nextSpawnTime = now + stepMs;
-    }
-
-    function getStrikeMetrics() {
-      const boardRect = lanesBoard.getBoundingClientRect();
-      const lineRect = hitLine.getBoundingClientRect();
-      const strikeY = lineRect.top - boardRect.top + lineRect.height / 2;
-      const startY = -16;
-      return { startY, strikeY };
-    }
-
-    function loop(now) {
-      if (phase !== "playing") return;
-
-      if (spawnedCount < TARGET_NOTES && now >= nextSpawnTime) {
-        spawnNote(now);
-      }
-
-      const { startY, strikeY } = getStrikeMetrics();
-      const noteHeight = 14;
-
-      for (let i = notes.length - 1; i >= 0; i--) {
-        const n = notes[i];
-        if (n.resolved) continue;
-
-        const progress = (now - n.spawnTime) / NOTE_TRAVEL_MS;
-        const centerY = startY + progress * (strikeY - startY);
-        n.el.style.top = `${centerY - noteHeight / 2}px`;
-
-        const timePastStrike = now - n.hitTime;
-        if (timePastStrike > 165) {
-          n.resolved = true;
-          n.el.remove();
-          notes.splice(i, 1);
-
-          combo = 0;
-          mistakes++;
-          resolvedNotes++;
-          showJudgment(n.lane, "MISS", "miss");
-          playBeatTick(240, 0.03, 0.07);
-          updateHud();
-
-          if (mistakes >= MAX_MISTAKES) {
-            triggerFail("Too Many Mistakes", "You reached 3 mistakes and lost circuit sync.");
-            return;
-          }
-
-          if (resolvedNotes >= TARGET_NOTES) {
-            triggerComplete();
-            return;
-          }
-        }
-      }
-
-      if (resolvedNotes >= TARGET_NOTES && notes.length === 0) {
-        triggerComplete();
-        return;
-      }
-
-      rafId = requestAnimationFrame(loop);
-    }
-
-    function setKeyVisual(laneIndex, isDown) {
-      const col = laneCols[laneIndex];
-      const cap = keyCaps[laneIndex];
-      if (col) col.classList.toggle("pressed", isDown);
-      if (cap) cap.classList.toggle("active", isDown);
-    }
-
-    function handleLaneInput(laneIndex) {
-      if (laneIndex < 0 || laneIndex >= LANE_KEYS.length) return;
-      setKeyVisual(laneIndex, true);
-
-      if (phase !== "playing") return;
-
-      const now = performance.now();
-      let bestIdx = -1;
-      let bestAbsDiff = Infinity;
-
-      for (let i = 0; i < notes.length; i++) {
-        const n = notes[i];
-        if (n.resolved || n.lane !== laneIndex) continue;
-        const diff = Math.abs(now - n.hitTime);
-        if (diff < bestAbsDiff) {
-          bestAbsDiff = diff;
-          bestIdx = i;
-        }
-      }
-
-      if (bestIdx !== -1 && bestAbsDiff <= 210) {
-        const hitNote = notes[bestIdx];
-        hitNote.resolved = true;
-        hitNote.el.remove();
-        notes.splice(bestIdx, 1);
-
-        let points = 50;
-        let label = "OKAY";
-        let cls = "okay";
-        let tickFreq = 520;
-
-        if (bestAbsDiff <= 65) {
-          points = 100;
-          label = "PERFECT";
-          cls = "perfect";
-          tickFreq = 740;
-        } else if (bestAbsDiff <= 130) {
-          points = 75;
-          label = "GREAT";
-          cls = "great";
-          tickFreq = 620;
-        }
-
-        combo++;
-        score += points + Math.min(combo * 5, 50);
-        resolvedNotes++;
-        playBeatTick(tickFreq, 0.03, 0.05);
-        showJudgment(laneIndex, label, cls);
-        updateHud();
-
-        if (resolvedNotes >= TARGET_NOTES && notes.length === 0) {
-          triggerComplete();
-        }
-      } else {
-        combo = 0;
-        mistakes++;
-        showJudgment(laneIndex, "WRONG", "miss");
-        playBeatTick(175, 0.04, 0.09);
-        updateHud();
-
-        if (mistakes >= MAX_MISTAKES) {
-          triggerFail("Too Many Mistakes", "You reached 3 mistakes and lost circuit sync.");
-        }
-      }
-    }
-
-    function releaseLaneInput(laneIndex) {
-      setKeyVisual(laneIndex, false);
-    }
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        abortModule();
-        return;
-      }
-
-      if (phase === "intro" && (e.key === "Enter" || e.key === " ")) {
-        e.preventDefault();
-        startReadyPhase();
-        return;
-      }
-
-      if (e.repeat) return;
-      const k = e.key.toLowerCase();
-      const idx = LANE_KEYS.indexOf(k);
-      if (idx !== -1) {
-        e.preventDefault();
-        handleLaneInput(idx);
-      }
-    });
-
-    window.addEventListener("keyup", (e) => {
-      const k = e.key.toLowerCase();
-      const idx = LANE_KEYS.indexOf(k);
-      if (idx !== -1) {
-        releaseLaneInput(idx);
-      }
-    });
-
-    keyCaps.forEach((cap, idx) => {
-      cap.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        handleLaneInput(idx);
-      });
-      cap.addEventListener("pointerup", () => releaseLaneInput(idx));
-      cap.addEventListener("pointerleave", () => releaseLaneInput(idx));
-    });
-
-    introScreen.addEventListener("click", () => {
-      if (phase === "intro") {
-        startReadyPhase();
-      }
-    });
-
-    function goBackToIndex() {
-      clearTimers();
-      clearNotes();
-      window.location.href = "index.html";
-    }
-
-    function abortModule() {
-      goBackToIndex();
-    }
-
-    abortBtn.addEventListener("click", abortModule);
-    retryBtn.addEventListener("click", startIntro);
-    backMenuBtn.addEventListener("click", abortModule);
-    failRetryBtn.addEventListener("click", startIntro);
-    failMenuBtn.addEventListener("click", abortModule);
-
-    updateHud();
-    startIntro();
-  </script>
-
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getDatabase,
-      ref,
-      get,
-      set,
-      onValue,
-      onDisconnect,
-      remove
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    import { notification } from "./jscript/presence-toast.js";
-
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyDsS_TaIUNB1kz2S8cFls3WhZThsIMzSe0",
-      authDomain: "bypass-terminal-v2.firebaseapp.com",
-      databaseURL: "https://bypass-terminal-v2-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "bypass-terminal-v2",
-      storageBucket: "bypass-terminal-v2.firebasestorage.app",
-      messagingSenderId: "129195972166",
-      appId: "1:129195972166:web:adcf9687eeb3f5fb2f5c47",
-      measurementId: "G-B38D6ER54M"
-    };
-
-    const ALLOWED_USERS = [
-      "jahb1",
-      "alb3rt",
-      "micha3l",
-      "ol3g",
-      "y0m",
-      "n8tan",
-      "rey2",
-      "mons1",
-      "z4ne"
-    ];
-
-    const SESSION_KEY = "bypass_terminal_active_user";
-    const DEVICE_ID_KEY = "bypass_terminal_device_id";
-    const NAV_FLAG_KEY = "bypass_terminal_navigating_module";
-    const STALE_SESSION_MS = 15000;
-    const HEARTBEAT_MS = 5000;
-
-    const app = initializeApp(FIREBASE_CONFIG);
-    const db = getDatabase(app);
-
-    notification(db, { staleMs: STALE_SESSION_MS });
-
-    const params = new URLSearchParams(window.location.search);
-    const queryUser = (params.get("user") || "").trim().toLowerCase();
-    const storedUser = (sessionStorage.getItem(SESSION_KEY) || "").trim().toLowerCase();
-    const activeUser = queryUser || storedUser;
-    const deviceId = sessionStorage.getItem(DEVICE_ID_KEY) || "";
-    const cameFromMenu = sessionStorage.getItem(NAV_FLAG_KEY) === "1";
-
-    const navEntry = performance.getEntriesByType("navigation")[0];
-    const isReload = navEntry && navEntry.type === "reload";
-
-    let heartbeatTimer = null;
-    let unsub = null;
-    let isReturningToMenu = false;
-
-    function releaseSessionKeepalive(username) {
-      if (!username || !FIREBASE_CONFIG.databaseURL) return;
-      const baseUrl = FIREBASE_CONFIG.databaseURL.replace(/\/$/, "");
-      const url = `${baseUrl}/activeSessions/${encodeURIComponent(username)}.json`;
-      try {
-        fetch(url, { method: "DELETE", keepalive: true }).catch(() => {});
-      } catch (_) {}
-    }
-
-    async function kickBackToIndex() {
-      if (isReturningToMenu) return;
-      isReturningToMenu = true;
-      if (heartbeatTimer) clearInterval(heartbeatTimer);
-      if (unsub) unsub();
-      if (activeUser) {
-        releaseSessionKeepalive(activeUser);
-        try {
-          const sRef = ref(db, `activeSessions/${activeUser}`);
-          await onDisconnect(sRef).cancel();
-          await remove(sRef);
-        } catch (_) {}
-      }
-      sessionStorage.removeItem(SESSION_KEY);
-      sessionStorage.removeItem(NAV_FLAG_KEY);
-      window.location.replace("index.html");
-    }
-
-    if (isReload || !activeUser || !deviceId || !ALLOWED_USERS.includes(activeUser)) {
-      kickBackToIndex();
-    } else {
-      sessionStorage.removeItem(NAV_FLAG_KEY);
-      sessionStorage.setItem(SESSION_KEY, activeUser);
-
-      const sRef = ref(db, `activeSessions/${activeUser}`);
-
-      (async () => {
-        try {
-          const snap = await get(sRef);
-          const current = snap.val();
-          const validSession =
-            current &&
-            current.deviceId === deviceId &&
-            typeof current.lastSeen === "number" &&
-            Math.abs(Date.now() - current.lastSeen) <= STALE_SESSION_MS;
-
-          if (!cameFromMenu && !validSession) {
-            kickBackToIndex();
-            return;
-          }
-
-          await set(sRef, {
-            deviceId,
-            lastSeen: Date.now()
-          });
-          onDisconnect(sRef).remove();
-
-          heartbeatTimer = setInterval(() => {
-            if (!isReturningToMenu) {
-              set(sRef, {
-                deviceId,
-                lastSeen: Date.now()
-              }).catch(() => {});
-            }
-          }, HEARTBEAT_MS);
-
-          unsub = onValue(sRef, (liveSnap) => {
-            const val = liveSnap.val();
-            if (!val || val.deviceId !== deviceId) {
-              kickBackToIndex();
-            }
-          });
-        } catch (_) {
-          kickBackToIndex();
-        }
-      })();
-
-      window.addEventListener("pagehide", () => {
-        if (!isReturningToMenu && activeUser) {
-          releaseSessionKeepalive(activeUser);
-          onDisconnect(sRef).cancel().catch(() => {});
-          remove(sRef).catch(() => {});
-        }
-      });
-    }
-  </script>
+  import { startGamePresence } from "./jscript/game-presence.js";
+  startGamePresence("Thermal Grid");
+</script>
 </body>
 </html>

@@ -1,0 +1,333 @@
+    :root {
+        --bg-dark: #0e141b;
+        --bg-panel: #151e28;
+        --bg-cell: rgba(255, 255, 255, 0.03);
+        --bg-input: rgba(9, 14, 20, 0.9);
+        --border-subtle: rgba(255, 255, 255, 0.1);
+        --accent: #f5a600;
+        --accent-bright: #ffb81c;
+        --accent-dim: rgba(245, 166, 0, 0.16);
+        --text-main: #eef2f6;
+        --text-muted: #7d8a99;
+        --danger: #e5484d;
+    }
+
+    * {
+        box-sizing: border-box;
+        user-select: none;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at 25% 20%, #1b2634 0%, var(--bg-dark) 72%);
+        color: var(--text-main);
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+    }
+
+    .solver-shell {
+        width: min(980px, 96vw);
+        min-height: min(660px, 94vh);
+        background: linear-gradient(180deg, rgba(21, 30, 40, 0.95), rgba(14, 20, 27, 0.98));
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+    }
+
+    /* Top Bar */
+    .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 22px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--accent);
+        font-weight: 700;
+    }
+
+    .brand-icon {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+    }
+
+    .brand-icon span {
+        width: 7px;
+        height: 7px;
+        background: var(--accent);
+        border-radius: 1px;
+        display: inline-block;
+    }
+
+    .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .nav-link {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        color: var(--text-main);
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 5px 11px;
+        border-radius: 4px;
+        transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .nav-link:hover {
+        color: var(--accent);
+        border-color: rgba(245, 166, 0, 0.45);
+        background: rgba(245, 166, 0, 0.08);
+    }
+
+    /* Main Stage */
+    .solver-main {
+        flex: 1;
+        padding: 18px 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        overflow: auto;
+    }
+
+    .solver-heading {
+        text-align: center;
+    }
+
+    .solver-title {
+        margin: 0 0 3px;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+    }
+
+    .solver-sub {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    .solver-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        padding: 9px 14px;
+    }
+
+    .ctrl-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    .ctrl-item input[type="number"] {
+        width: 54px;
+        padding: 5px 6px;
+        border-radius: 5px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-input);
+        color: var(--text-main);
+        font-size: 13px;
+        font-weight: 700;
+        text-align: center;
+        user-select: text;
+        transition: border-color 0.14s;
+    }
+
+    .ctrl-item input[type="number"]:focus {
+        outline: none;
+        border-color: var(--accent);
+    }
+
+    .btn-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .solve-btn {
+        background: var(--accent);
+        color: #11161d;
+        border: none;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 8px 18px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.15s, transform 0.1s;
+    }
+
+    .solve-btn:hover {
+        background: var(--accent-bright);
+    }
+
+    .solve-btn:active {
+        transform: scale(0.98);
+    }
+
+    .reset-btn {
+        background: transparent;
+        border: 1px solid var(--border-subtle);
+        color: var(--text-muted);
+        font-weight: 600;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 7px 12px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: color 0.14s, border-color 0.14s, background 0.14s;
+    }
+
+    .reset-btn:hover {
+        color: var(--text-main);
+        border-color: rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.04);
+    }
+
+    .solver-status {
+        min-height: 18px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--accent-bright);
+        margin: 0;
+        text-align: center;
+    }
+
+    .solver-status.error {
+        color: var(--danger);
+    }
+
+    .solver-table-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: auto;
+        max-width: 100%;
+        max-height: 410px;
+        padding: 6px;
+    }
+
+    .solver-table-wrap table {
+        margin: 0 auto;
+        padding: 6px;
+        border: 1.5px solid rgba(245, 166, 0, 0.65);
+        border-radius: 8px;
+        border-collapse: separate;
+        border-spacing: 3px;
+        background: rgba(11, 17, 24, 0.72);
+    }
+
+    .solver-table-wrap td {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        border-radius: 4px;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .solver-table-wrap td.invisible-cell {
+        background: transparent;
+        border: none;
+    }
+
+    .solver-table-wrap td.clue-cell {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .solver-table-wrap td.clue-cell input {
+        width: 100%;
+        height: 100%;
+        border: none;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--accent-bright);
+        font-size: 13px;
+        font-weight: 700;
+        text-align: center;
+        padding: 0;
+        user-select: text;
+    }
+
+    .solver-table-wrap td.clue-cell input:focus {
+        outline: 1px solid var(--accent);
+        background: var(--accent-dim);
+    }
+
+    .solver-table-wrap td.grid-cell {
+        background: var(--bg-cell);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        cursor: pointer;
+        transition: background 0.1s, border-color 0.1s;
+    }
+
+    .solver-table-wrap td.grid-cell:hover {
+        border-color: rgba(245, 166, 0, 0.5);
+        background: rgba(255, 255, 255, 0.06);
+    }
+
+    .solver-table-wrap td.grid-cell.filled {
+        background: var(--accent);
+        border-color: var(--accent-bright);
+    }
+
+    .solver-table-wrap td.grid-cell.marked-empty {
+        background: rgba(255, 255, 255, 0.015);
+        border-color: rgba(255, 255, 255, 0.07);
+        color: var(--text-muted);
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .help-caption {
+        font-size: 12px;
+        color: var(--text-muted);
+        text-align: center;
+    }
+
+    /* Footer */
+    .solver-footer {
+        padding: 13px 22px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+    }
