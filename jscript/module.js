@@ -30,7 +30,8 @@ const ALLOWED_USERS = [
   "n8tan",
   "rey2",
   "mons1",
-  "z4ne"
+  "franc1s",
+  "pau1a"
 ];
 
 const SHARED_MSG = "someone is using this account, yan kasi share share kapa ng account";
