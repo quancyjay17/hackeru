@@ -21,7 +21,12 @@
         <span>NONOGRAM MATRIX</span>
       </div>
       <div class="top-actions">
-        <a href="index.html" class="home-btn" id="homeBtn" title="Return to Minigame Menu">&#8962; Home</a>
+        <a href="index.html" class="home-btn" id="homeBtn" title="Return to Minigame Menu">
+          <svg class="home-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path d="M8 2.2L2.2 7v6.8h4v-4h3.6v4h4V7L8 2.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          </svg>
+          <span>HOME</span>
+        </a>
         <button class="abort-btn" id="abortBtn" type="button">Esc to abort</button>
       </div>
     </header>
@@ -42,10 +47,22 @@
     <main class="stage">
       <!-- Intro -->
       <section class="screen active" id="introScreen">
-        <div class="chip-icon" aria-hidden="true">&#9635;</div>
+        <svg class="chip-icon" viewBox="0 0 64 64" width="88" height="88" fill="none" aria-hidden="true">
+          <!-- Top pins -->
+          <rect x="20.5" y="5" width="3.5" height="8" rx="1.75" fill="currentColor" />
+          <rect x="30.25" y="5" width="3.5" height="8" rx="1.75" fill="currentColor" />
+          <rect x="40" y="5" width="3.5" height="8" rx="1.75" fill="currentColor" />
+          <!-- Left pins -->
+          <rect x="5" y="20.5" width="8" height="3.5" rx="1.75" fill="currentColor" />
+          <rect x="5" y="30.25" width="8" height="3.5" rx="1.75" fill="currentColor" />
+          <rect x="5" y="40" width="8" height="3.5" rx="1.75" fill="currentColor" />
+          <!-- Squarer thin chip frame -->
+          <rect x="16" y="16" width="35" height="35" rx="3.5" stroke="currentColor" stroke-width="2.6" />
+          <!-- Inner stepped blocks -->
+          <path d="M24 24h10v9.5h9.5V43H33.5v-9.5H24V24z" fill="currentColor" />
+        </svg>
         <h1 class="intro-title">Preparing The Machine</h1>
         <p class="intro-sub">Fill the cells the row and column numbers describe</p>
-        <button class="primary-btn" id="startBtn" type="button">Initiate Matrix</button>
       </section>
 
       <!-- Play -->
@@ -89,8 +106,9 @@
 
   <script src="./jscript/games-js/nonogram-matrix.js"></script>
   <script type="module">
-  import { startGamePresence } from "./jscript/game-presence.js";
-  startGamePresence("Nonogram Matrix");
-</script>
+    import { startGamePresence } from "./jscript/game-presence.js";
+    startGamePresence("Nonogram Matrix");
+  </script>
 </body>
+
 </html>

@@ -2,22 +2,7 @@ const SYMBOLS = ["solid-circle", "ring-circle", "square", "diamond"];
 const TOTAL_TIME = 45.0;
 const MAX_ERRORS = 3;
 const MAX_CONSECUTIVE_REPEAT = 2;
-const SCAN_INTRO_MS = 3000;
-
-const DOOR_INTRO_INFO = {
-  house: {
-    kicker: "RESIDENTIAL LOCK SCAN",
-    title: "House Door Rob (2 Takes)",
-    description:
-      "Scanning a residential tumbler relay across 2 takes (4 then 5 packets). Watch each symbol pulse and recall the requested packets from last to first."
-  },
-  store: {
-    kicker: "COMMERCIAL LOCK SCAN",
-    title: "Store Door Rob (3 Takes)",
-    description:
-      "Scanning a multi-stage storefront security lock across 3 takes (4, 5, then 6 packets). Stay sharp on every sequence and enter the target packets in reverse order."
-  }
-};
+const SCAN_INTRO_MS = 2800;
 
 const DIFFICULTIES = {
   house: [
@@ -30,6 +15,43 @@ const DIFFICULTIES = {
     { length: 6, pickCount: 2 }
   ]
 };
+
+const introBgm = new Audio("./audio/intro_bgm.mp3");
+introBgm.preload = "auto";
+introBgm.loop = true;
+introBgm.volume = 0.65;
+
+const correctBgm = new Audio("./audio/correct_bgm.mp3");
+correctBgm.preload = "auto";
+correctBgm.volume = 0.7;
+
+function playIntroBgm() {
+  try {
+    introBgm.currentTime = 0;
+    introBgm.play().catch(() => {});
+  } catch (_) {}
+}
+
+function stopIntroBgm() {
+  try {
+    introBgm.pause();
+    introBgm.currentTime = 0;
+  } catch (_) {}
+}
+
+function playCorrectBgm() {
+  try {
+    correctBgm.currentTime = 0;
+    correctBgm.play().catch(() => {});
+  } catch (_) {}
+}
+
+function stopCorrectBgm() {
+  try {
+    correctBgm.pause();
+    correctBgm.currentTime = 0;
+  } catch (_) {}
+}
 
 const state = {
   mode: "intro", // intro | scanIntro | watch | enter | end
@@ -53,9 +75,6 @@ const el = {
   errorDots: document.getElementById("errorDots"),
   introScreen: document.getElementById("introScreen"),
   scanIntroScreen: document.getElementById("scanIntroScreen"),
-  scanIntroKicker: document.getElementById("scanIntroKicker"),
-  scanIntroTitle: document.getElementById("scanIntroTitle"),
-  scanIntroDesc: document.getElementById("scanIntroDesc"),
   watchScreen: document.getElementById("watchScreen"),
   enterScreen: document.getElementById("enterScreen"),
   endScreen: document.getElementById("endScreen"),
@@ -79,10 +98,6 @@ const el = {
 
 function getRounds() {
   return DIFFICULTIES[state.difficulty] || DIFFICULTIES.house;
-}
-
-function getDoorIntroInfo() {
-  return DOOR_INTRO_INFO[state.difficulty] || DOOR_INTRO_INFO.house;
 }
 
 let audioCtx = null;
@@ -176,10 +191,10 @@ function startCountdown() {
   state.rafId = requestAnimationFrame(tick);
 }
 
-function beginScanSequence() {
+function startNewGame() {
   clearTimers();
+  stopCorrectBgm();
   const rounds = getRounds();
-  const info = getDoorIntroInfo();
 
   state.mode = "scanIntro";
   state.roundIndex = 0;
@@ -189,18 +204,15 @@ function beginScanSequence() {
   renderErrors();
   renderTimer();
   el.roundLabel.textContent = `Round 1/${rounds.length}`;
-  el.phaseLabel.textContent = "Scanning lock...";
+  el.phaseLabel.textContent = "Inspecting lock...";
   el.subHeader.classList.remove("hidden");
 
-  el.scanIntroKicker.textContent = info.kicker;
-  el.scanIntroTitle.textContent = info.title;
-  el.scanIntroDesc.textContent = info.description;
-
   showScreen("scanIntro");
-  playTone(520, 0.1, "triangle", 0.045);
+  playIntroBgm();
 
   schedule(() => {
     if (state.mode !== "scanIntro") return;
+    stopIntroBgm();
     startCountdown();
     startRound(0);
   }, SCAN_INTRO_MS);
@@ -371,6 +383,7 @@ function validateRound() {
   const isCorrect = wrongFlags.every((wrong) => !wrong);
 
   if (isCorrect) {
+    playCorrectBgm();
     playTone(760, 0.12, "triangle", 0.06);
     state.mode = "watch";
     schedule(() => {
@@ -401,6 +414,10 @@ function validateRound() {
 
 function finishGame(won, title, subtitle) {
   clearTimers();
+  stopIntroBgm();
+  if (!won) {
+    stopCorrectBgm();
+  }
   state.mode = "end";
   el.statusCircle.classList.toggle("fail", !won);
   el.statusCircle.innerHTML = won ? "&#10003;" : "&#10005;";
@@ -411,6 +428,8 @@ function finishGame(won, title, subtitle) {
 
 function abortToIntro() {
   clearTimers();
+  stopIntroBgm();
+  stopCorrectBgm();
   state.mode = "intro";
   state.timeLeft = TOTAL_TIME;
   state.errors = 0;
@@ -429,13 +448,15 @@ el.diffPicker.querySelectorAll(".diff-btn").forEach((btn) => {
   });
 });
 
-el.startBtn.addEventListener("click", beginScanSequence);
-el.retryBtn.addEventListener("click", beginScanSequence);
+el.startBtn.addEventListener("click", startNewGame);
+el.retryBtn.addEventListener("click", startNewGame);
 el.abortBtn.addEventListener("click", abortToIntro);
 el.undoBtn.addEventListener("click", handleUndo);
 
 el.homeBtn.addEventListener("click", () => {
   clearTimers();
+  stopIntroBgm();
+  stopCorrectBgm();
   sessionStorage.setItem("bypass_terminal_navigating_module", "1");
 });
 
@@ -453,13 +474,13 @@ window.addEventListener("keydown", (e) => {
 
   if (state.mode === "intro" && (e.key === "Enter" || e.key === " ")) {
     e.preventDefault();
-    beginScanSequence();
+    startNewGame();
     return;
   }
 
   if (state.mode === "end" && (e.key === "Enter" || e.key === " ")) {
     e.preventDefault();
-    beginScanSequence();
+    startNewGame();
     return;
   }
 

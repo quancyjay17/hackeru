@@ -103,19 +103,20 @@
               <div class="card-action">Launch Protocol &rarr;</div>
             </a>
 
-            <!-- Modules 06–10 -->
-            <div class="game-card" data-active="false" aria-disabled="true">
+            <!-- Module 06 -->
+            <a href="cipher-decode.html" class="game-card" id="cipherDecodeCard" data-active="true">
               <div>
                 <div class="card-top">
-                  <div class="card-icon">?</div>
-                  <span class="card-badge locked">Module 06</span>
+                  <div class="card-icon">&#128274;</div>
+                  <span class="card-badge">Module 06</span>
                 </div>
-                <h2 class="card-title">Unknown</h2>
-                <p class="card-desc">Unassigned security protocol slot awaiting deployment.</p>
+                <h2 class="card-title">Cipher Decode</h2>
+                <p class="card-desc">Decode the 5-letter word from numbered clues using the A1Z26 alphabet key.</p>
               </div>
-              <div class="card-action locked">Unassigned</div>
-            </div>
+              <div class="card-action">Launch Protocol &rarr;</div>
+            </a>
 
+            <!-- Modules 07–10 -->
             <div class="game-card" data-active="false" aria-disabled="true">
               <div>
                 <div class="card-top">
@@ -198,7 +199,7 @@
       </div>
 
       <footer class="bottom-bar">
-        <span>5 / 10 MODULES ACTIVE</span>
+        <span>6 / 10 MODULES ACTIVE</span>
         <span id="footerUserStatus">SELECT A MODULE TO BEGIN</span>
       </footer>
     </div>
@@ -225,5 +226,14 @@
     </aside>
   </div>
   <script type="module" src="./jscript/module.js"></script>
+
+  <script>
+    const cipherCard = document.getElementById("cipherDecodeCard");
+    if (cipherCard) {
+      cipherCard.addEventListener("click", () => {
+        sessionStorage.setItem("cipher_decode_autoplay_intro", "1");
+      });
+    }
+  </script>
 </body>
 </html>

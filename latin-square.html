@@ -18,7 +18,12 @@
         <span>LATIN SQUARE</span>
       </div>
       <div class="top-actions">
-        <a href="index.html" class="home-btn" id="homeBtn" title="Return to Minigame Menu">&#8962; Home</a>
+        <a href="index.html" class="home-btn" id="homeBtn" title="Return to Minigame Menu">
+          <svg class="home-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path d="M8 2.2L2.2 7v6.8h4v-4h3.6v4h4V7L8 2.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          </svg>
+          <span>HOME</span>
+        </a>
         <button class="abort-btn" id="abortBtn" type="button">Esc to abort</button>
       </div>
     </header>
@@ -60,6 +65,17 @@
         <button class="primary-btn" id="startBtn" type="button">Initiate Matrix</button>
       </section>
 
+      <!-- Intercepting Signal Intro Screen -->
+      <section class="screen" id="signalIntroScreen">
+        <div class="grid-badge" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </div>
+        <h2 class="intro-title">Intercepting Signal</h2>
+        <p class="intro-sub signal-sub">Each digit once per row and column</p>
+      </section>
+
       <!-- Play Screen -->
       <section class="screen" id="playScreen">
         <div class="board" id="board" role="grid" aria-label="5 by 5 Latin Square grid"></div>
@@ -91,10 +107,11 @@
       </div>
     </footer>
   </div>
-<script src="./jscript/games-js/latin-square.js"></script>
-<script type="module">
-  import { startGamePresence } from "./jscript/game-presence.js";
-  startGamePresence("Latin Square");
-</script>
+  <script src="./jscript/games-js/latin-square.js"></script>
+  <script type="module">
+    import { startGamePresence } from "./jscript/game-presence.js";
+    startGamePresence("Latin Square");
+  </script>
 </body>
+
 </html>

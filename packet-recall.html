@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Packet Recall</title>
   <link rel="stylesheet" href="./css/games-css/packet-recall.css" />
-  <link rel="stylesheet" href="./css/games-css/home-btn.css" />
 </head>
 
 <body>
@@ -43,30 +42,35 @@
     </div>
 
     <main class="stage">
-      <!-- Intro / Door Selection -->
+      <!-- Select a Rob Screen -->
       <section class="screen active" id="introScreen">
         <div class="lock-badge" aria-hidden="true">
           <div class="lock-blocks"><span></span><span></span><span></span></div>
           <div class="lock-arrow">&larr;</div>
         </div>
-        <h1 class="intro-title">Inspecting Door Lock</h1>
-        <p class="intro-sub">Remember the lock pattern</p>
-        <div class="diff-picker" id="diffPicker" role="group" aria-label="Door robbery difficulty">
-          <button class="diff-btn active" data-diff="house" type="button">House Door Rob (2 Takes)</button>
-          <button class="diff-btn" data-diff="store" type="button">Store Door Rob (3 Takes)</button>
+        <h1 class="intro-title">Select a Rob</h1>
+        <p class="intro-sub">Select door target and enter 2 packets last to first</p>
+        <div class="diff-picker" id="diffPicker" role="group" aria-label="Robbery target selection">
+          <button class="diff-btn active" data-diff="house" type="button">
+            <span class="diff-name">HOUSE DOOR ROB</span>
+            <span class="diff-meta">2 takes &middot; 4&rarr;5 packets &middot; 3 errors &middot; 45.0s</span>
+          </button>
+          <button class="diff-btn" data-diff="store" type="button">
+            <span class="diff-name">STORE DOOR ROB</span>
+            <span class="diff-meta">3 takes &middot; 4&rarr;6 packets &middot; 3 errors &middot; 45.0s</span>
+          </button>
         </div>
-        <button class="primary-btn" id="startBtn" type="button">Begin Scan</button>
+        <button class="primary-btn" id="startBtn" type="button">BEGIN SCAN</button>
       </section>
 
-      <!-- Door-Specific Scan Intro -->
+      <!-- Begin Scan Intro Screen -->
       <section class="screen" id="scanIntroScreen">
         <div class="lock-badge" aria-hidden="true">
           <div class="lock-blocks"><span></span><span></span><span></span></div>
           <div class="lock-arrow">&larr;</div>
         </div>
-        <div class="scan-kicker" id="scanIntroKicker">TARGET SCAN INITIALIZED</div>
-        <h2 class="intro-title" id="scanIntroTitle">House Door Rob (2 Takes)</h2>
-        <p class="intro-sub scan-desc" id="scanIntroDesc"></p>
+        <h2 class="intro-title">Inspecting Door Lock</h2>
+        <p class="intro-sub">Remember the lock pattern</p>
       </section>
 
       <!-- Watch Phase -->
