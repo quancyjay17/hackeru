@@ -116,7 +116,20 @@
               <div class="card-action">Launch Protocol &rarr;</div>
             </a>
 
-            <!-- Modules 07–10 -->
+            <!-- Module 07 -->
+            <a href="wire-match.html" class="game-card" id="wireMatchCard" data-active="true">
+              <div>
+                <div class="card-top">
+                  <div class="card-icon">&#9903;</div>
+                  <span class="card-badge">Module 07</span>
+                </div>
+                <h2 class="card-title">Wire Match</h2>
+                <p class="card-desc">Memorize the right-side symbols and drag wires to connect matching pairs.</p>
+              </div>
+              <div class="card-action">Launch Protocol &rarr;</div>
+            </a>
+
+            <!-- Modules 08–10 -->
             <div class="game-card" data-active="false" aria-disabled="true">
               <div>
                 <div class="card-top">
@@ -235,5 +248,15 @@
       });
     }
   </script>
+
+  <script>
+    const wireCard = document.getElementById("wireMatchCard");
+    if (wireCard) {
+      wireCard.addEventListener("click", () => {
+        sessionStorage.setItem("wire_match_autoplay_intro", "1");
+      });
+    }
+  </script>
+  
 </body>
 </html>

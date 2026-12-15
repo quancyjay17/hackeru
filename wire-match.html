@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wire Match — Bypass Terminal</title>
+  <link rel="stylesheet" href="./css/games-css/wire-match.css" />
+</head>
+<body>
+  <main class="game-shell" role="application" aria-label="Wire Match">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <span>WIRE MATCH</span>
+      </div>
+      <div class="top-actions">
+        <a id="homeBtn" class="home-btn" href="index.html" title="Return to home">
+          <svg class="home-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+            <path d="M2.5 7.2L8 2.6l5.5 4.6v6.2a.8.8 0 0 1-.8.8h-3.4v-4h-2.6v4H3.3a.8.8 0 0 1-.8-.8V7.2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+          </svg>
+          <span>Home</span>
+        </a>
+        <button id="abortBtn" class="abort-btn" type="button" title="Abort to intro">Esc to abort</button>
+      </div>
+    </header>
+
+    <!-- Sub-header -->
+    <div id="subHeader" class="sub-header hidden">
+      <div id="phasePrompt" class="phase-prompt">Memorize the symbols on the right</div>
+      <div class="integrity-wrap">
+        <span>Integrity</span>
+        <div id="integrityDots" class="integrity-dots" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- Main Stage -->
+    <section class="stage">
+      <!-- Intro -->
+      <div id="introScreen" class="screen active">
+        <div class="plug-badge" aria-hidden="true">
+          <svg class="plug-icon" viewBox="0 0 64 64" width="76" height="76" fill="none">
+            <path d="M24 10v14M40 10v14" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" />
+            <path d="M17 24h30v8a15 15 0 0 1-30 0v-8z" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" />
+            <path d="M32 47v9" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <h1 class="intro-title">Replacing License Plate</h1>
+        <p class="intro-sub">Connect matching symbols</p>
+      </div>
+
+      <!-- Active Play -->
+      <div id="playScreen" class="screen">
+        <div id="matchBoard" class="match-board">
+          <svg id="wireSvg" class="wire-svg" aria-hidden="true"></svg>
+          <div id="leftColumn" class="symbol-col" aria-label="Source symbols"></div>
+          <div id="rightColumn" class="symbol-col" aria-label="Target slots"></div>
+        </div>
+      </div>
+
+      <!-- End Screen -->
+      <div id="endScreen" class="screen">
+        <div id="statusCircle" class="status-circle" aria-hidden="true">&#10003;</div>
+        <h2 id="endTitle" class="end-title">License plate has been replaced</h2>
+        <p id="endSub" class="end-sub">All symbol circuits matched.</p>
+        <button id="retryBtn" class="primary-btn" type="button">Play Again</button>
+      </div>
+    </section>
+
+    <!-- Bottom Timer Bar -->
+    <footer class="timer-footer">
+      <div class="timer-track">
+        <div id="timerFill" class="timer-fill"></div>
+      </div>
+    </footer>
+  </main>
+
+  <script src="./jscript/games-js/wire-match.js"></script>
+  <script type="module">
+    import { startGamePresence } from "./jscript/game-presence.js";
+    startGamePresence("Wire Match");
+  </script>
+</body>
+</html>

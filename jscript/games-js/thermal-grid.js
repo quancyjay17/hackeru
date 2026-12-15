@@ -4,7 +4,7 @@ const MAX_MISSED = 3;
 const MAX_WRONG = 1;
 const INTRO_DURATION_MS = 4000;
 const READY_DURATION_MS = 1800;
-const NOTE_TRAVEL_MS = 820;
+const NOTE_TRAVEL_MS = 650;
 
 const introScreen = document.getElementById("introScreen");
 const playScreen = document.getElementById("playScreen");
