@@ -92,6 +92,7 @@ function getToastStack() {
 function maskUsername(username) {
   const clean = (username || "").trim().toLowerCase();
   if (!clean) return "";
+  if (clean === "admin") return "*****";
   return `${clean.slice(0, 2)}***`;
 }
 

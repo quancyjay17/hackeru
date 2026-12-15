@@ -31,7 +31,8 @@ const ALLOWED_USERS = [
   "rey2",
   "mons1",
   "franc1s",
-  "pau1a"
+  "pau1a",
+  "admin"
 ];
 
 const SHARED_MSG = "someone is using this account, yan kasi share share kapa ng account";
@@ -83,6 +84,7 @@ let isNavigatingToModule = false;
 function maskUsername(username) {
   const clean = username.trim().toLowerCase();
   if (!clean) return "";
+  if (clean === "admin") return "*****";
   return `${clean.slice(0, 2)}***`;
 }
 
