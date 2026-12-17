@@ -1,11 +1,37 @@
-const LANE_KEYS = ["a", "s", "d", "j", "k", "l"];
+const DIFFICULTY_CONFIG = {
+  normal: {
+    keys: ["a", "s", "d", "j", "k", "l"],
+    laneDomIndices: [0, 1, 2, 3, 4, 5]
+  },
+  hard: {
+    keys: ["a", "s", "d", "f", "h", "j", "k", "l"],
+    laneDomIndices: [0, 1, 2, 3, 4, 5, 6, 7]
+  }
+};
+
+const LANE_COLORS = {
+  a: "#f5a600",
+  s: "#22d3ee",
+  d: "#34d399",
+  f: "#c084fc",
+  h: "#f472b6",
+  j: "#60a5fa",
+  k: "#fb7185",
+  l: "#a3e635"
+};
+
+// Shared speed & target across Normal and Hard; only the active keys differ
 const TARGET_NOTES = 45;
+const NOTE_TRAVEL_MS = 650;
+const SPAWN_MIN_MS = 350;
+const SPAWN_JITTER_MS = 40;
 const MAX_MISSED = 3;
 const MAX_WRONG = 1;
 const INTRO_DURATION_MS = 4000;
 const READY_DURATION_MS = 1800;
-const NOTE_TRAVEL_MS = 650;
 
+const gameFrame = document.getElementById("gameFrame");
+const modeSelectScreen = document.getElementById("modeSelectScreen");
 const introScreen = document.getElementById("introScreen");
 const playScreen = document.getElementById("playScreen");
 const completeOverlay = document.getElementById("completeOverlay");
@@ -13,9 +39,17 @@ const failOverlay = document.getElementById("failOverlay");
 const failTitle = document.getElementById("failTitle");
 const failSub = document.getElementById("failSub");
 
+const selectNormalCard = document.getElementById("selectNormalCard");
+const selectHardCard = document.getElementById("selectHardCard");
+const hardThemeBtn = document.getElementById("hardThemeBtn");
+const beginThermiteBtn = document.getElementById("beginThermiteBtn");
+
 const lanesBoard = document.getElementById("lanesBoard");
 const hitLine = document.getElementById("hitLine");
-const laneCols = Array.from(document.querySelectorAll(".lane-col"));
+const laneColsByIndex = Array.from(document.querySelectorAll(".lane-col")).reduce((acc, el) => {
+  acc[Number(el.dataset.lane)] = el;
+  return acc;
+}, {});
 const keyCaps = Array.from(document.querySelectorAll(".key-cap"));
 
 const scoreVal = document.getElementById("scoreVal");
@@ -37,6 +71,43 @@ const retryBtn = document.getElementById("retryBtn");
 const backMenuBtn = document.getElementById("backMenuBtn");
 const failRetryBtn = document.getElementById("failRetryBtn");
 const failMenuBtn = document.getElementById("failMenuBtn");
+
+let difficulty = "normal";
+let hardTheme = "default"; // "default" | "color"
+
+function getDiffConfig() {
+  return DIFFICULTY_CONFIG[difficulty] || DIFFICULTY_CONFIG.normal;
+}
+
+function getActiveKeys() {
+  return getDiffConfig().keys;
+}
+
+function getLaneElement(laneIndex) {
+  const domLaneIndex = getDiffConfig().laneDomIndices[laneIndex];
+  return typeof domLaneIndex === "number" ? laneColsByIndex[domLaneIndex] || null : null;
+}
+
+function getKeyCapElement(keyChar) {
+  return keyCaps.find((cap) => cap.dataset.key === keyChar) || null;
+}
+
+function syncLaneVisualLabels() {
+  const cfg = getDiffConfig();
+  cfg.keys.forEach((keyChar, idx) => {
+    const col = laneColsByIndex[cfg.laneDomIndices[idx]];
+    if (!col) return;
+    col.dataset.key = keyChar;
+    col.dataset.label = keyChar.toUpperCase();
+  });
+}
+
+function syncHardThemeUI() {
+  const isHardColor = difficulty === "hard" && hardTheme === "color";
+  gameFrame.classList.toggle("color-theme", isHardColor);
+  hardThemeBtn.textContent = hardTheme === "color" ? "THEME: COLOR" : "THEME: DEFAULT";
+  hardThemeBtn.setAttribute("aria-pressed", String(hardTheme === "color"));
+}
 
 // MP3 background/state audio tracks
 const bgmTracks = {
@@ -133,7 +204,7 @@ function playHitMissTick() {
   playTone({ freqStart: 175, freqEnd: 125, type: "sawtooth", gainVal: 0.026, duration: 0.11 });
 }
 
-let phase = "intro";
+let phase = "select";
 let score = 0;
 let combo = 0;
 let missedCount = 0;
@@ -168,6 +239,7 @@ function clearNotes() {
 }
 
 function setActiveScreen(target) {
+  modeSelectScreen.classList.toggle("active", target === "select");
   introScreen.classList.toggle("active", target === "intro");
   playScreen.classList.toggle("active", target === "play");
   completeOverlay.classList.toggle("visible", target === "complete");
@@ -195,8 +267,31 @@ function updateHud() {
   }
 }
 
+function applyDifficultySelection(nextDiff) {
+  if (!DIFFICULTY_CONFIG[nextDiff]) return;
+  difficulty = nextDiff;
+  const isHard = difficulty === "hard";
+  gameFrame.classList.toggle("hard-mode", isHard);
+  selectNormalCard.classList.toggle("selected", !isHard);
+  selectNormalCard.setAttribute("aria-pressed", String(!isHard));
+  selectHardCard.classList.toggle("selected", isHard);
+  selectHardCard.setAttribute("aria-pressed", String(isHard));
+  syncLaneVisualLabels();
+  syncHardThemeUI();
+}
+
+function openSelectorScreen() {
+  clearTimers();
+  clearNotes();
+  stopAllBgm();
+  failOverlay.classList.remove("visible");
+  completeOverlay.classList.remove("visible");
+  phase = "select";
+  setActiveScreen("select");
+}
+
 function showJudgment(laneIndex, text, cssClass) {
-  const col = laneCols[laneIndex];
+  const col = getLaneElement(laneIndex);
   if (!col) return;
   const label = document.createElement("div");
   label.className = `judgment-label ${cssClass}`;
@@ -265,15 +360,23 @@ function startReadyPhase() {
 }
 
 function spawnNote(now) {
-  let lane = Math.floor(Math.random() * LANE_KEYS.length);
-  if (lane === lastLane && Math.random() < 0.72) {
-    lane = (lane + 1 + Math.floor(Math.random() * 5)) % LANE_KEYS.length;
+  const keys = getActiveKeys();
+  let lane = Math.floor(Math.random() * keys.length);
+  if (lane === lastLane && keys.length > 1 && Math.random() < 0.72) {
+    lane = (lane + 1 + Math.floor(Math.random() * (keys.length - 1))) % keys.length;
   }
   lastLane = lane;
 
+  const col = getLaneElement(lane);
+  if (!col) return;
+
+  const keyChar = keys[lane];
   const el = document.createElement("div");
   el.className = "note-block";
-  laneCols[lane].appendChild(el);
+  if (difficulty === "hard" && hardTheme === "color") {
+    el.style.setProperty("--note-color", LANE_COLORS[keyChar] || "#f5a600");
+  }
+  col.appendChild(el);
 
   notes.push({
     id: spawnedCount + 1,
@@ -285,7 +388,7 @@ function spawnNote(now) {
   });
 
   spawnedCount++;
-  nextSpawnTime = now + (350 + Math.floor(Math.random() * 40));
+  nextSpawnTime = now + (SPAWN_MIN_MS + Math.floor(Math.random() * SPAWN_JITTER_MS));
 }
 
 function getStrikeMetrics() {
@@ -350,14 +453,17 @@ function loop(now) {
 }
 
 function setKeyVisual(laneIndex, isDown) {
-  const col = laneCols[laneIndex];
-  const cap = keyCaps[laneIndex];
+  const keys = getActiveKeys();
+  const keyChar = keys[laneIndex];
+  const col = getLaneElement(laneIndex);
+  const cap = keyChar ? getKeyCapElement(keyChar) : null;
   if (col) col.classList.toggle("pressed", isDown);
   if (cap) cap.classList.toggle("active", isDown);
 }
 
 function handleLaneInput(laneIndex) {
-  if (laneIndex < 0 || laneIndex >= LANE_KEYS.length) return;
+  const keys = getActiveKeys();
+  if (laneIndex < 0 || laneIndex >= keys.length) return;
   setKeyVisual(laneIndex, true);
 
   if (phase !== "playing") return;
@@ -425,7 +531,7 @@ function releaseLaneInput(laneIndex) {
 }
 
 function retryModule() {
-  startIntro();
+  openSelectorScreen();
 }
 
 function handleRetryAction() {
@@ -443,6 +549,14 @@ window.addEventListener("keydown", (e) => {
   }
 
   if (e.code === "Space" || e.key === " ") {
+    if (phase === "select") {
+      e.preventDefault();
+      if (!e.repeat) {
+        startIntro();
+      }
+      return;
+    }
+
     if (phase === "complete" || phase === "failed") {
       e.preventDefault();
       if (!e.repeat) {
@@ -454,7 +568,7 @@ window.addEventListener("keydown", (e) => {
 
   if (e.repeat) return;
   const k = e.key.toLowerCase();
-  const idx = LANE_KEYS.indexOf(k);
+  const idx = getActiveKeys().indexOf(k);
   if (idx !== -1) {
     e.preventDefault();
     handleLaneInput(idx);
@@ -463,20 +577,46 @@ window.addEventListener("keydown", (e) => {
 
 window.addEventListener("keyup", (e) => {
   const k = e.key.toLowerCase();
-  const idx = LANE_KEYS.indexOf(k);
+  const idx = getActiveKeys().indexOf(k);
   if (idx !== -1) {
     releaseLaneInput(idx);
   }
 });
 
-keyCaps.forEach((cap, idx) => {
+keyCaps.forEach((cap) => {
+  const k = cap.dataset.key;
   cap.addEventListener("pointerdown", (e) => {
     e.preventDefault();
-    handleLaneInput(idx);
+    const idx = getActiveKeys().indexOf(k);
+    if (idx !== -1) handleLaneInput(idx);
   });
-  cap.addEventListener("pointerup", () => releaseLaneInput(idx));
-  cap.addEventListener("pointerleave", () => releaseLaneInput(idx));
+  cap.addEventListener("pointerup", () => {
+    const idx = getActiveKeys().indexOf(k);
+    if (idx !== -1) releaseLaneInput(idx);
+  });
+  cap.addEventListener("pointerleave", () => {
+    const idx = getActiveKeys().indexOf(k);
+    if (idx !== -1) releaseLaneInput(idx);
+  });
 });
+
+selectNormalCard.addEventListener("click", () => applyDifficultySelection("normal"));
+selectHardCard.addEventListener("click", () => applyDifficultySelection("hard"));
+selectHardCard.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    applyDifficultySelection("hard");
+  }
+});
+
+hardThemeBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  applyDifficultySelection("hard");
+  hardTheme = hardTheme === "color" ? "default" : "color";
+  syncHardThemeUI();
+});
+
+beginThermiteBtn.addEventListener("click", () => startIntro());
 
 function goBackToIndex() {
   clearTimers();
@@ -492,5 +632,5 @@ backMenuBtn.addEventListener("click", goBackToIndex);
 failRetryBtn.addEventListener("click", handleRetryAction);
 failMenuBtn.addEventListener("click", goBackToIndex);
 
-updateHud();
-startIntro();
+applyDifficultySelection("normal");
+openSelectorScreen();
