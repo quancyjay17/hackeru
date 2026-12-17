@@ -1,5 +1,7 @@
 import { ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
+const HIDDEN_USER = "17adm1n";
+const SESSION_KEY = "bypass_terminal_active_user";
 const TOAST_STYLE_ID = "presenceToastStyles";
 const TOAST_STACK_ID = "presenceToastStack";
 
@@ -12,6 +14,11 @@ const TOAST_COOLDOWN_MS = 60000;
 
 let hasInitialSnapshot = false;
 let isWatching = false;
+
+function isHiddenViewer() {
+  const activeUser = (sessionStorage.getItem(SESSION_KEY) || "").trim().toLowerCase();
+  return activeUser === HIDDEN_USER;
+}
 
 function injectStyles() {
   if (document.getElementById(TOAST_STYLE_ID)) return;
@@ -92,11 +99,11 @@ function getToastStack() {
 function maskUsername(username) {
   const clean = (username || "").trim().toLowerCase();
   if (!clean) return "";
-  if (clean === "admin") return "*****";
   return `${clean.slice(0, 2)}***`;
 }
 
 function showPopup(maskedName) {
+  if (isHiddenViewer()) return;
   const stack = getToastStack();
   const toast = document.createElement("div");
   toast.className = "presence-toast";
@@ -117,7 +124,7 @@ function processSessions(sessionsObj, staleMs) {
 
   Object.entries(sessionsObj || {}).forEach(([uname, sess]) => {
     const clean = (uname || "").trim().toLowerCase();
-    if (!clean || !sess || typeof sess.lastSeen !== "number") return;
+    if (!clean || clean === HIDDEN_USER || !sess || typeof sess.lastSeen !== "number") return;
     if (Math.abs(now - sess.lastSeen) <= staleMs) {
       activeNow.add(clean);
       lastActiveAt.set(clean, now);
